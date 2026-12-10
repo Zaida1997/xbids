@@ -318,13 +318,18 @@ async function handlePortal(req, res, url) {
   if (action === "login") {
     const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
     const f = failures.get(ip);
-    if (f && f.count >= 8 && f.until > Date.now()) return json(429, { ok: false, error: "Too many attempts. Try again in 15 minutes." });
+    // Second counter per board: the caller controls X-Forwarded-For, so the per-address limit alone can be dodged
+    const boardKey = `board:${slug}`;
+    const bf = failures.get(boardKey);
+    const boardLimit = slug === PREVIEW_SLUG ? Infinity : 20;
+    if ((f && f.count >= 8 && f.until > Date.now()) || (bf && bf.count >= boardLimit && bf.until > Date.now())) return json(429, { ok: false, error: "Too many attempts. Try again in 15 minutes." });
     const raw = await readBody(req, 2_000);
     let password = "";
     try { password = JSON.parse(raw || "{}").password || ""; } catch {}
     if (!checkPassword(password, portal.auth.hash)) {
       const next = f && f.until > Date.now() ? f.count + 1 : 1;
       failures.set(ip, { count: next, until: Date.now() + 15 * 60_000 });
+      failures.set(boardKey, { count: bf && bf.until > Date.now() ? bf.count + 1 : 1, until: Date.now() + 15 * 60_000 });
       return json(401, { ok: false, error: "That password didn't work." });
     }
     failures.delete(ip);
