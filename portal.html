@@ -218,7 +218,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     $("#board").replaceChildren(...board.lanes.map((lane) => {
       const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" && a.score != null && b.score != null ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
       return el("div", { class: "lane" },
-        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), cards.length ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
+        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), sum(cards) ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
         el("p", { class: "lane-hint", text: lane.hint }),
         cards.length ? cards.map((c) => {
           const due = dueInfo(c);
@@ -304,7 +304,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview · sample tenders"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {
