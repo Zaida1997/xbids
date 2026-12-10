@@ -318,17 +318,33 @@ if (form) {
   });
 }
 
-// Crew: cycle each AI teammate's live status
+// Crew: live statuses, personalized to the visitor's company name
 (() => {
   const items = [...document.querySelectorAll(".crew-status[data-status]")];
-  if (!items.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  items.forEach((el, n) => {
-    const lines = JSON.parse(el.dataset.status);
-    const text = el.querySelector(".crew-text");
-    let i = 0;
+  if (!items.length) return;
+  const input = document.getElementById("crew-co");
+  const title = document.querySelector("[data-co-title]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let co = "";
+  const fill = (s) => co ? s.replaceAll("{co}", co) : s.replaceAll("{co}'s", "your").replaceAll("{co}", "you");
+  const state = items.map((el) => ({ el, lines: JSON.parse(el.dataset.status), i: 0, text: el.querySelector(".crew-text") }));
+  const show = (s) => { s.text.textContent = fill(s.lines[s.i]); };
+  if (input) {
+    let flashT;
+    input.addEventListener("input", () => {
+      co = input.value.trim().replace(/\s+/g, " ");
+      title.textContent = co || "your company";
+      state.forEach(show);
+      clearTimeout(flashT);
+      document.querySelectorAll(".crew-agent").forEach((a) => a.classList.add("flash"));
+      flashT = setTimeout(() => document.querySelectorAll(".crew-agent.flash").forEach((a) => a.classList.remove("flash")), 500);
+    });
+  }
+  if (still) return;
+  state.forEach((s, n) => {
     setTimeout(() => setInterval(() => {
-      text.classList.add("out");
-      setTimeout(() => { i = (i + 1) % lines.length; text.textContent = lines[i]; text.classList.remove("out"); }, 300);
+      s.text.classList.add("out");
+      setTimeout(() => { s.i = (s.i + 1) % s.lines.length; show(s); s.text.classList.remove("out"); }, 300);
     }, 3600), 600 + n * 450);
   });
 })();
