@@ -29,6 +29,7 @@ NAV = [
     ("pricing", "Pricing", "/pricing"),
     ("about", "About", "/about"),
     ("faq", "FAQ", "/faq"),
+    ("your-portal", "Your portal", "/your-portal"),
     ("demo", "Demo", "/demo"),
 ]
 
@@ -106,6 +107,8 @@ FOOT = """</main>
       <p class="footer-heading">Service</p>
       <ul>
         <li><a href="/how-it-works">How it works</a></li>
+        <li><a href="/your-portal">Your portal</a></li>
+        <li><a href="/login">Client log in</a></li>
         <li><a href="/pricing">Pricing</a></li>
         <li><a href="/tenders">Open tenders</a></li>
         <li><a href="/fit-report">Free fit report</a></li>
