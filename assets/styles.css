@@ -984,3 +984,36 @@ h3 { letter-spacing: -0.01em; }
   .logo-marquee .marquee { overflow-x: auto; }
 }
 @media (max-width: 560px) { .marquee-track { gap: 40px; padding-right: 40px; animation-duration: 50s; } .marquee-track img { transform: scale(0.85); } }
+
+/* ---------- Meet your team ---------- */
+.squads { display: grid; gap: 28px; }
+.squad { border: 1px solid var(--paper-deep); border-radius: 22px; background: #fff; overflow: hidden; }
+.squad-lead { display: flex; gap: 22px; align-items: center; padding: 26px 28px; background: var(--paper); border-bottom: 1px solid var(--paper-deep); }
+.squad-lead img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--rule); }
+.squad-lead h2 { font-size: 1.45rem; margin: 2px 0 0; }
+.squad-lead .person-title { margin: 2px 0 8px; }
+.squad-lead p:last-child { margin: 0; color: var(--ink-soft); max-width: 60ch; }
+.squad-name { margin: 0; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.agents { list-style: none; margin: 0; padding: 22px 28px 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; position: relative; }
+.agent { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 1px solid var(--paper-deep); border-radius: 16px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.agent:hover { border-color: hsl(var(--h) 60% 75%); box-shadow: var(--shadow-card); transform: translateY(-2px); }
+.agent-face { position: relative; flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.35rem; color: #fff; background: radial-gradient(circle at 30% 25%, hsl(var(--h) 85% 72%), hsl(var(--h) 70% 45%)); box-shadow: inset 0 -4px 10px hsl(var(--h) 70% 30% / .35); }
+.agent-face i { position: absolute; right: -4px; bottom: -2px; font-style: normal; font-family: var(--mono); font-size: 0.6rem; font-weight: 700; letter-spacing: .04em; background: var(--ink); color: #fff; border: 2px solid #fff; border-radius: 999px; padding: 1px 5px; }
+.agent h3 { margin: 0; font-size: 1.08rem; }
+.agent-role { margin: 0 0 6px; font-weight: 700; font-size: 0.88rem; color: hsl(var(--h) 65% 38%); }
+.agent p { margin: 0; color: var(--ink-soft); font-size: 0.93rem; }
+.agent .agent-stat { margin-top: 8px; font-family: var(--mono); font-size: 0.72rem; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.agent .agent-stat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55e33; }
+.handoff { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.handoff li { background: #fff; border: 1px solid var(--paper-deep); border-radius: 999px; padding: 10px 16px; font-size: 0.95rem; color: var(--ink-soft); }
+.handoff li b { color: var(--ink); }
+.handoff li span { color: var(--red); margin-left: 4px; }
+.handoff-note { margin: 22px 0 0; color: var(--ink-soft); max-width: 70ch; }
+@media (max-width: 640px) { .squad-lead { flex-direction: column; align-items: flex-start; padding: 22px; } .agents { padding: 18px; grid-template-columns: 1fr; } }
+/* home: team preview */
+.team-agents { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; padding: 0; list-style: none; }
+.team-agents li { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--paper-deep); background: #fff; border-radius: 999px; padding: 5px 12px 5px 5px; font-size: 0.85rem; font-weight: 600; }
+.team-agents .agent-face { width: 26px; height: 26px; font-size: 0.75rem; }
+.team-agents .agent-face i { display: none; }
+.team-agents small { color: var(--ink-soft); font-weight: 500; }
+.team-flow { background: var(--paper); border-top: 1px solid var(--paper-deep); }

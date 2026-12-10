@@ -19,7 +19,7 @@ import { fixSite, renderIndex, renderTenderPath, renderGone, renderSitemap } fro
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const PAGES = new Set(["your-portal", "login", "demo", "tenders", "pricing", "how-it-works", "fit-report", "about", "faq", "terms", "privacy", "rfp-writing-services-ontario", "government-proposal-writer-canada", "canadabuys-tenders", "municipal-tenders"]);
+const PAGES = new Set(["team", "your-portal", "login", "demo", "tenders", "pricing", "how-it-works", "fit-report", "about", "faq", "terms", "privacy", "rfp-writing-services-ontario", "government-proposal-writer-canada", "canadabuys-tenders", "municipal-tenders"]);
 const ROOT_FILES = new Set(["robots.txt", "sitemap.xml"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8",

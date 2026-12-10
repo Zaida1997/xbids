@@ -26,6 +26,7 @@ AI_Q = quote(f"What is xBids ({SITE}), the outsourced government bid writing ser
 NAV = [
     ("tenders", "Tenders", "/tenders"),
     ("how-it-works", "How it works", "/how-it-works"),
+    ("team", "Team", "/team"),
     ("pricing", "Pricing", "/pricing"),
     ("about", "About", "/about"),
     ("faq", "FAQ", "/faq"),
@@ -107,6 +108,7 @@ FOOT = """</main>
       <ul>
         <li><a href="/how-it-works">How it works</a></li>
         <li><a href="/your-portal">Your portal</a></li>
+        <li><a href="/team">Meet your team</a></li>
         <li><a href="/login">Client log in</a></li>
         <li><a href="/pricing">Pricing</a></li>
         <li><a href="/tenders">Open tenders</a></li>
