@@ -23,6 +23,7 @@ a{color:inherit}
 /* Top bar */
 .bar{background:var(--ink);color:#fff;padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;gap:14px}
 .bar img{width:34px;height:34px}
+.home-link{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.home-link:hover .brand{opacity:.85}.bar .brand{display:block}
 .bar .brand{font-family:var(--display);font-weight:800;letter-spacing:-.01em;font-size:15px;line-height:1.1}
 .bar .brand small{display:block;font-family:var(--mono);font-weight:500;font-size:11px;color:#8b98a5;letter-spacing:.08em;text-transform:uppercase}
 .bar .spacer{flex:1}
@@ -131,8 +132,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 </head>
 <body>
 <header class="bar">
-  <img src="/assets/logo-68.png" alt="">
-  <div class="brand">xBids<small>Client bid board</small></div>
+  <a class="home-link" href="/" aria-label="xBids home"><img src="/assets/logo-68.png" alt=""><span class="brand">xBids<small>Client bid board</small></span></a>
   <div class="spacer"></div>
   <span class="lock" id="lock-label">Private and password-protected</span>
   <button id="logout" hidden>Sign out</button>
@@ -306,7 +306,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {

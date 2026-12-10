@@ -369,7 +369,7 @@ async function industryBoard(board, co, ind) {
   const total = tenders.filter((t) => t.category === ind).length;
   return {
     ...board, industry: ind, cards: [...real, ...samples],
-    scanNote: `${total} ${ind} tenders are open right now. New matches shows real ones; the other lanes are samples of how ${co}'s bids would move.`,
+    scanNote: `${total} ${ind} tenders are open right now. New matches shows real ones; the other lanes are samples of how ${/s$/i.test(co) ? `${co}'` : `${co}'s`} bids would move.`,
   };
 }
 
