@@ -660,7 +660,7 @@ document.querySelectorAll("form.pt-co").forEach((f) => {
     queued = false;
     if (done) return;
     const r = lock.getBoundingClientRect(), vh = innerHeight;
-    const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.45)));
+    const p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (vh * 0.45)));
     set(p);
     if (p >= 1) { done = true; lock.classList.add("locked"); removeEventListener("scroll", onScroll); }
   };
