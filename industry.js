@@ -1,6 +1,6 @@
 // Industry checker for the home page preview: company name -> one of the tender feed's categories.
 // 1. Keyword guess from the name (free, instant).
-// 2. If SERPER_API_KEY is set and the name says nothing, one Google search through serper.dev, classified the same way.
+// 2. If the name says nothing, one Google search, classified the same way: ScraperAPI (SCRAPERAPI_KEY) or serper.dev (SERPER_API_KEY).
 // Results are cached for a day and lookups are rate-limited per visitor, so a busy day costs a few hundred searches at most.
 
 export const INDUSTRIES = [
@@ -58,6 +58,22 @@ async function searchSerper(name) {
   return best(scores);
 }
 
+// ScraperAPI's structured Google search: the business card's subtitle ("Construction company in Toronto") is the best signal
+async function searchScraperApi(name) {
+  const key = process.env.SCRAPERAPI_KEY;
+  if (!key) return null;
+  const qs = new URLSearchParams({ api_key: key, query: `"${name}" company`, country_code: "ca" });
+  const r = await fetch(`https://api.scraperapi.com/structured/google/search?${qs}`, { signal: AbortSignal.timeout(12000) }).catch(() => null);
+  if (!r?.ok) return null;
+  const d = await r.json().catch(() => null);
+  if (!d) return null;
+  const kg = d.knowledge_graph || {};
+  const scores = {};
+  score(`${kg.title || ""} ${kg.subtitle || ""} ${kg.type || ""} ${kg.description || ""}`, 3, scores);
+  for (const o of (d.organic_results || []).slice(0, 6)) score(`${o.title || ""} ${o.snippet || ""}`, 1, scores);
+  return best(scores);
+}
+
 // Returns {industry, source: "name" | "search" | "none"}
 export async function guessIndustry(name, ip) {
   const clean = String(name || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -74,7 +90,7 @@ export async function guessIndustry(name, ip) {
     const limited = h && h.until > Date.now() && h.count >= 15;
     if (!limited) {
       hits.set(ip, h && h.until > Date.now() ? { ...h, count: h.count + 1 } : { count: 1, until: Date.now() + 3_600_000 });
-      const found = await searchSerper(clean);
+      const found = (await searchScraperApi(clean)) || (await searchSerper(clean));
       if (found) result = { industry: found[0], source: "search" };
     }
     if (!result.industry && fromName) result = { industry: fromName[0], source: "name" };

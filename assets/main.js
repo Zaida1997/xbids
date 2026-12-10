@@ -354,12 +354,13 @@ if (form) {
     if (name.length < 2) { industry = ""; drawChips(true); return; }
     const n = ++lookupN;
     lookupT = setTimeout(async () => {
+      if (indBox && industries.length) { indBox.hidden = false; document.getElementById("crew-ind-msg").textContent = "Checking what you do"; document.getElementById("crew-ind-name").textContent = ""; document.getElementById("crew-ind-tail").textContent = "..."; }
       const r = await fetch(`/api/industry?co=${encodeURIComponent(name)}`).then((x) => x.json()).catch(() => null);
       if (n !== lookupN || !r) return;
       industries = r.industries || industries;
       industry = r.industry || "";
       drawChips(true); setPortalHref();
-    }, 550);
+    }, 650);
   };
   const state = items.map((el) => ({ el, lines: JSON.parse(el.dataset.status), i: 0, text: el.querySelector(".crew-text") }));
   const show = (s) => { s.text.textContent = fill(s.lines[s.i]); };

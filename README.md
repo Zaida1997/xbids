@@ -72,6 +72,6 @@ Demo board: code `1020 3040`, password `demo` (made-up tenders, safe to show).
 
 Typing a company name on the home page guesses its industry and the "View portal" preview fills New matches with real open tenders in that industry.
 - Name keywords are checked first (free).
-- If `SERPER_API_KEY` is set in Replit Secrets, names with no industry words get one Google search through serper.dev (cached a day, 15 lookups per visitor per hour).
+- If `SCRAPERAPI_KEY` (or `SERPER_API_KEY`) is set in Replit Secrets, names with no industry words get one Google search (cached a day, 15 lookups per visitor per hour). ScraperAPI's Google search uses about 25 credits a lookup, so 5,000 free credits is roughly 200 lookups a month.
 - Without the key it still works: visitors pick their industry from the chips.
 
