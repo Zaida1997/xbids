@@ -8,11 +8,11 @@ nav: your-portal
     <p class="eyebrow">Your portal</p>
     <h1>See every bid we work on. No black box.</h1>
     <p class="lede">Every client gets a private bid board. Every tender we match for you, every bid we're writing, everything waiting on you and every result sits in one place, with the reasons behind each call.</p>
-    <div class="actions pt-actions">
-      <a class="btn" href="/login">Try the demo board <span class="arrow" aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="/demo?run">Watch the live demo</a>
-    </div>
-    <p class="pt-demo-code">Demo code <strong>1020 3040</strong> · password <strong>demo</strong></p>
+    <form class="pt-co" action="/preview" method="get">
+      <label for="pt-co-top">Enter your company name to see your board</label>
+      <div><input id="pt-co-top" name="co" type="text" maxlength="40" required placeholder="Your company name" autocomplete="organization"><button class="btn" type="submit">See my board <span class="arrow" aria-hidden="true">→</span></button></div>
+    </form>
+    <p class="pt-or">Or <a href="/demo?run">watch the live demo</a></p>
   </div>
 </section>
 
@@ -142,7 +142,10 @@ nav: your-portal
 <section class="section section-ink cta-band">
   <div class="wrap">
     <span class="ghost-stamp" aria-hidden="true">BID</span>
-    <h2>Click around a real board before you decide.</h2>
-    <a class="btn btn-red" href="/login">Try the demo board <span class="arrow" aria-hidden="true">→</span></a>
+    <h2>Click around your own board before you decide.</h2>
+    <form class="pt-co" action="/preview" method="get">
+      <label for="pt-co-bottom">Enter your company name to see your board</label>
+      <div><input id="pt-co-bottom" name="co" type="text" maxlength="40" required placeholder="Your company name" autocomplete="organization"><button class="btn btn-red" type="submit">See my board <span class="arrow" aria-hidden="true">→</span></button></div>
+    </form>
   </div>
 </section>

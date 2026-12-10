@@ -428,7 +428,8 @@ async function handlePreview(req, res, url) {
     return;
   }
   if (url.pathname === "/api/preview/board") {
-    const ind = INDUSTRIES.includes(url.searchParams.get("ind")) ? url.searchParams.get("ind") : null;
+    let ind = INDUSTRIES.includes(url.searchParams.get("ind")) ? url.searchParams.get("ind") : null;
+    if (!ind) ind = (await guessIndustry(co, req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "").catch(() => null))?.industry || null;
     let board = { ...portal.board, client: co, scanNote: `A preview with sample tenders. Your real board fills with live tenders matched to ${co}, scored, written and tracked here.` };
     if (ind) board = await industryBoard(board, co, ind);
     res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, board }));

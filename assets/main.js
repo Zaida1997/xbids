@@ -584,3 +584,10 @@ if (form) {
 
   schedule();
 })();
+
+// Your-portal page: remember the company, then open their preview board
+document.querySelectorAll("form.pt-co").forEach((f) => f.addEventListener("submit", (e) => {
+  const co = f.querySelector("input").value.trim().replace(/\s+/g, " ").slice(0, 40);
+  if (!co) { e.preventDefault(); return; }
+  window.xbRememberCompany?.(co, "");
+}));
