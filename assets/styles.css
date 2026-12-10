@@ -1168,3 +1168,13 @@ h3 { letter-spacing: -0.01em; }
 .crew-count { color: #8b98a5; font-family: var(--mono); font-size: .74rem; margin: 0; }
 .crew-portal { margin-top: 0; padding: 14px 24px; font-size: 1.05rem; }
 .crew-gate input:not(:placeholder-shown) { box-shadow: 0 0 0 4px rgba(29,155,240,.12); }
+
+/* Crew gate: industry guess + chips */
+.crew-ind { margin-top: 4px; text-align: center; animation: portal-in .3s var(--ease); }
+.crew-ind[hidden] { display: none; }
+.crew-ind-q { margin: 0 0 10px; color: #e7e9ea; font-size: .98rem; }
+.crew-ind-q b { color: #1d9bf0; }
+.crew-ind-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.crew-ind-chips .chip { border: 1px solid #2f3336; background: #16181c; color: #b5bec6; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.crew-ind-chips .chip:hover { border-color: #536471; color: #fff; }
+.crew-ind-chips .chip.on { background: #1d9bf0; border-color: #1d9bf0; color: #fff; }

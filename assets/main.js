@@ -327,6 +327,40 @@ if (form) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let co = "";
   const fill = (s) => co ? s.replaceAll("{co}", co) : s.replaceAll("{co}'s", "your").replaceAll("{co}", "you");
+  // Industry: guessed on the server from the name (and a web search when configured); chips let the visitor correct it
+  let industry = "", industries = [], lookupT, lookupN = 0;
+  const indBox = document.getElementById("crew-ind");
+  const setPortalHref = () => {
+    const pb = document.getElementById("crew-portal");
+    if (pb) pb.href = `/preview?co=${encodeURIComponent(co)}${industry ? `&ind=${encodeURIComponent(industry)}` : ""}`;
+  };
+  const drawChips = (guessed) => {
+    if (!indBox) return;
+    indBox.hidden = !co || !industries.length;
+    document.getElementById("crew-ind-name").textContent = industry || "";
+    document.getElementById("crew-ind-msg").textContent = industry ? (guessed ? "Looks like you're in" : "Showing tenders for") : "Which industry are you in?";
+    document.getElementById("crew-ind-tail").textContent = industry ? (guessed ? ". Not right? Pick yours:" : ".") : "";
+    const box = document.getElementById("crew-ind-chips");
+    box.replaceChildren(...industries.map((name) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (name === industry ? " on" : ""); b.textContent = name;
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(name === industry));
+      b.addEventListener("click", () => { industry = name; drawChips(false); setPortalHref(); });
+      return b;
+    }));
+  };
+  const lookupIndustry = (name) => {
+    clearTimeout(lookupT);
+    if (name.length < 2) { industry = ""; drawChips(true); return; }
+    const n = ++lookupN;
+    lookupT = setTimeout(async () => {
+      const r = await fetch(`/api/industry?co=${encodeURIComponent(name)}`).then((x) => x.json()).catch(() => null);
+      if (n !== lookupN || !r) return;
+      industries = r.industries || industries;
+      industry = r.industry || "";
+      drawChips(true); setPortalHref();
+    }, 550);
+  };
   const state = items.map((el) => ({ el, lines: JSON.parse(el.dataset.status), i: 0, text: el.querySelector(".crew-text") }));
   const show = (s) => { s.text.textContent = fill(s.lines[s.i]); };
   if (input) {
@@ -336,9 +370,10 @@ if (form) {
       title.textContent = co || "your company";
       document.querySelector(".crew")?.classList.toggle("named", !!co);
       const pb = document.getElementById("crew-portal");
+      lookupIndustry(co);
       if (pb) {
         pb.hidden = !co;
-        pb.href = `/preview?co=${encodeURIComponent(co)}`;
+        setPortalHref();
         document.getElementById("crew-portal-co").textContent = /s$/i.test(co) ? `${co}'` : `${co}'s`;
       }
       state.forEach(show);

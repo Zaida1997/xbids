@@ -67,3 +67,11 @@ Demo board: code `1020 3040`, password `demo` (made-up tenders, safe to show).
 - **SITE_URL**: set it in the host's secrets to the live address (for example `https://xbids.ca`). Every canonical link, the sitemap and robots.txt switch to it automatically.
 - **FORM_WEBHOOK_URL**: set it to a GoHighLevel inbound webhook (or Zapier or Make) so fit report requests land as leads. Requests are also saved to `leads/fit-reports.jsonl` and printed in the server log, so none are lost before it's set. On hosts that wipe files on redeploy, the webhook is the only lasting copy.
 - After launch, add the site to Google Search Console and submit `/sitemap.xml`.
+
+## Industry checker (home page)
+
+Typing a company name on the home page guesses its industry and the "View portal" preview fills New matches with real open tenders in that industry.
+- Name keywords are checked first (free).
+- If `SERPER_API_KEY` is set in Replit Secrets, names with no industry words get one Google search through serper.dev (cached a day, 15 lookups per visitor per hour).
+- Without the key it still works: visitors pick their industry from the chips.
+

@@ -14,7 +14,8 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, gzipSync, constants as zlib } from "node:zlib";
 import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { startTenders, tendersJson } from "./tenders.js";
+import { startTenders, tendersJson, openTenders } from "./tenders.js";
+import { INDUSTRIES, SAMPLES, guessIndustry } from "./industry.js";
 import { fixSite, renderIndex, renderTenderPath, renderGone, renderSitemap } from "./seo.js";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
@@ -343,13 +344,50 @@ async function handlePortalCode(req, res) {
 // Public preview: /preview?co=Acme shows the demo board under the visitor's company name. No login, no real data.
 const PREVIEW_SLUG = "northwind-facilities-demo";
 const cleanCo = (s) => String(s || "").replace(/[^\p{L}\p{N} &.,'()-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+// New matches = real open tenders in the visitor's industry (soonest first, at least 3 days left).
+// Later lanes stay labelled samples, retitled to the visitor's trade.
+const closesFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const closesLabel = (iso) => {
+  const p = Object.fromEntries(closesFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.month} ${p.day}, ${p.hour}:${p.minute} ${String(p.dayPeriod || "").replace(/\./g, "").toLowerCase()} ET`;
+};
+async function industryBoard(board, co, ind) {
+  const { tenders } = await openTenders();
+  const soon = Date.now() + 3 * 86_400_000;
+  const live = tenders.filter((t) => t.category === ind && Date.parse(t.closes) > soon).sort((a, b) => Date.parse(a.closes) - Date.parse(b.closes)).slice(0, 5);
+  const real = live.map((t, i) => ({
+    id: `live${i}`, lane: "scouted", live: true, top: i === 0,
+    title: t.title, buyer: [t.buyer, t.region].filter(Boolean).join(", "), ref: t.ref || t.source,
+    closes: t.closes, closesLabel: closesLabel(t.closes),
+    type: `Open now on ${t.source}`, summary: `A real, open ${ind.toLowerCase()} tender from ${t.source}.`,
+    brief: { buying: t.title, fit: [`In ${co}'s industry: ${ind}`], watch: ["We read the full documents before scoring it for you"], need: [] },
+    url: t.url, ownerName: "Scout", owner: "scout", next: "Scout found it. Quinn scores it next.",
+  }));
+  const titles = SAMPLES[ind] || [];
+  let n = 0;
+  const samples = board.cards.filter((c) => c.lane !== "scouted").map((c) => ({ ...c, title: titles[n++] || c.title }));
+  const total = tenders.filter((t) => t.category === ind).length;
+  return {
+    ...board, industry: ind, cards: [...real, ...samples],
+    scanNote: `${total} ${ind} tenders are open right now. New matches shows real ones; the other lanes are samples of how ${co}'s bids would move.`,
+  };
+}
+
 async function handlePreview(req, res, url) {
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405).end(); return; }
   const portal = await loadPortal(PREVIEW_SLUG);
   if (!portal) { res.writeHead(302, { Location: "/" }).end(); return; }
   const co = cleanCo(url.searchParams.get("co")) || "Your company";
+  if (url.pathname === "/api/industry") {
+    const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
+    const r = await guessIndustry(url.searchParams.get("co"), ip);
+    res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, ...r, industries: INDUSTRIES }));
+    return;
+  }
   if (url.pathname === "/api/preview/board") {
-    const board = { ...portal.board, client: co, scanNote: `A preview with sample tenders. Your real board fills with live tenders matched to ${co}, scored, written and tracked here.` };
+    const ind = INDUSTRIES.includes(url.searchParams.get("ind")) ? url.searchParams.get("ind") : null;
+    let board = { ...portal.board, client: co, scanNote: `A preview with sample tenders. Your real board fills with live tenders matched to ${co}, scored, written and tracked here.` };
+    if (ind) board = await industryBoard(board, co, ind);
     res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, board }));
     return;
   }
@@ -362,7 +400,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
 
-    if (url.pathname === "/preview" || url.pathname === "/api/preview/board") { await handlePreview(req, res, url); return; }
+    if (url.pathname === "/preview" || url.pathname === "/api/preview/board" || url.pathname === "/api/industry") { await handlePreview(req, res, url); return; }
 
     if (/^\/(api\/)?portal\//.test(url.pathname)) { await handlePortal(req, res, url); return; }
 

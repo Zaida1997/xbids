@@ -70,7 +70,11 @@ description: RFP and proposal writing for government contracts in Canada and the
     <form class="crew-try crew-gate reveal" onsubmit="return false">
       <label for="crew-co"><span class="step">1</span> First, what's your company called?</label>
       <div><input id="crew-co" type="text" maxlength="40" placeholder="Type your company name" autocomplete="organization"><span class="pulse" aria-hidden="true"></span></div>
-      <small>We'll set up your team and a sample bid board under your name. Nothing is saved.</small>
+      <div class="crew-ind" id="crew-ind" hidden aria-live="polite">
+        <p class="crew-ind-q"><span id="crew-ind-msg">Looks like you're in</span> <b id="crew-ind-name"></b><span id="crew-ind-tail">. Not right? Pick yours:</span></p>
+        <div class="crew-ind-chips" id="crew-ind-chips" role="radiogroup" aria-label="Your industry"></div>
+      </div>
+      <small>We'll set up your team and a bid board with real open tenders in your industry. Nothing is saved.</small>
     </form>
     <div class="crew-head reveal">
       <div>

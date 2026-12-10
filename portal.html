@@ -90,6 +90,8 @@ a{color:inherit}
 .lane-total{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-soft)}
 .status.won{background:var(--go);color:#fff;font-weight:700}
 .stat.big b{color:var(--red-deep)}.stat.win b{color:var(--go)}
+.live-tag{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--go);background:var(--go-tint);padding:3px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:5px}
+.live-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--go)}
 .preview-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px clamp(16px,3vw,32px) 0;padding:12px 16px;background:var(--red-tint);border:1px solid #bfe2fb;border-radius:10px;font-size:14px;color:var(--ink-2)}
 .preview-bar .btn{padding:9px 16px;text-decoration:none;white-space:nowrap}
 .msg a{color:var(--red-deep);font-weight:700}
@@ -150,7 +152,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 
 <main id="app" hidden>
   <div class="preview-bar" id="preview-bar" hidden>
-    <span><b>This is what <span id="preview-co"></span> board would look like.</b> Sample tenders and values; your real one fills with live matches.</span>
+    <span><b>This is what <span id="preview-co"></span> board would look like.</b> <span id="preview-tail">Sample tenders and values; your real one fills with live matches.</span></span>
     <a class="btn red" href="/fit-report">Get my free fit report</a>
   </div>
   <section class="head">
@@ -214,7 +216,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     );
     const s = sent();
     $("#board").replaceChildren(...board.lanes.map((lane) => {
-      const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
+      const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" && a.score != null && b.score != null ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
       return el("div", { class: "lane" },
         el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), cards.length ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
         el("p", { class: "lane-hint", text: lane.hint }),
@@ -226,7 +228,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
             el("h3", { text: c.title }),
             el("span", { class: "ref", text: c.ref }),
             c.value ? el("div", { class: "value" }, el("b", { text: money(c.value) }), el("span", { text: ` est. value · ${c.term}` })) : null,
-            el("div", { class: "meta" }, el("span", { class: `due ${due.cls}`, text: due.text }), el("span", { class: "score", title: "Fit score out of 100" }, meter(c.score), `${c.score}/100`)),
+            el("div", { class: "meta" }, el("span", { class: `due ${due.cls}`, text: due.text }), c.score != null ? el("span", { class: "score", title: "Fit score out of 100" }, meter(c.score), `${c.score}/100`) : el("span", { class: "live-tag", text: "Live tender" })),
             c.status ? el("div", { class: `status${c.won ? " won" : ""}`, text: c.won && c.rank ? `${c.status} · ${c.rank}` : c.status }) : null,
             c.next || c.owner ? el("div", { class: "next" }, owner(c), c.next ? el("span", { class: "next-text", text: c.next }) : null) : null,
             s[c.id] ? el("div", { class: "reqd", text: s[c.id] === "bid" ? "You asked us to bid" : s[c.id] === "pass" ? "You passed" : "Note sent" }) : null,
@@ -276,7 +278,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
           c.next ? el("div", {}, el("dt", { text: "Next step" }), el("dd", { text: c.next })) : null,
           el("div", {}, el("dt", { text: "Time left" }), el("dd", { text: due.cls === "past" ? "Closed" : due.text.split(" · ")[0] })),
         ),
-        el("div", { class: "big-score" }, el("b", { text: c.score }), el("div", { style: "flex:1" }, meter(c.score), el("small", { text: `${scoreWord(c.score)} · fit score out of 100` }))),
+        c.score == null ? null : el("div", { class: "big-score" }, el("b", { text: c.score }), el("div", { style: "flex:1" }, meter(c.score), el("small", { text: `${scoreWord(c.score)} · fit score out of 100` }))),
       ),
       el("div", { class: "drawer-body" },
         el("h4", { text: "In short" }), el("p", { text: c.summary }),
@@ -296,12 +298,13 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 
   function showLogin() { $("#app").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; closeCard(); $("#pw").focus(); }
   async function load() {
-    const co = new URLSearchParams(location.search).get("co") || "";
-    const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
+    const qs = new URLSearchParams(location.search);
+    const co = qs.get("co") || "", ind = qs.get("ind") || "";
+    const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}&ind=${encodeURIComponent(ind)}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
     if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview · sample tenders"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview · sample tenders"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {
