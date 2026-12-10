@@ -56,7 +56,13 @@
         ]
       },
       "url": "/tenders",
-      "top": true
+      "top": true,
+      "value": 1260000,
+      "term": "3 years",
+      "owner": "quinn",
+      "ownerName": "Quinn",
+      "competitors": 6,
+      "next": "Your call: bid or pass by Dec 14"
     },
     {
       "id": "c2",
@@ -81,7 +87,13 @@
           "Hourly rates for after-hours calls"
         ]
       },
-      "url": "/tenders"
+      "url": "/tenders",
+      "value": 380000,
+      "term": "2 years",
+      "owner": "quinn",
+      "ownerName": "Quinn",
+      "competitors": 4,
+      "next": "Your call: bid or pass by Dec 18"
     },
     {
       "id": "c3",
@@ -107,7 +119,13 @@
           "Equipment list"
         ]
       },
-      "url": "/tenders"
+      "url": "/tenders",
+      "value": 210000,
+      "term": "1 season",
+      "owner": "quinn",
+      "ownerName": "Quinn",
+      "competitors": 9,
+      "next": "We'd skip: lowest price wins"
     },
     {
       "id": "c4",
@@ -133,7 +151,13 @@
         ]
       },
       "url": "/tenders",
-      "status": "Draft 60% done"
+      "status": "Draft 60% done",
+      "value": 640000,
+      "term": "18 months",
+      "owner": "wren",
+      "ownerName": "Wren",
+      "competitors": 5,
+      "next": "Wren finishes the draft Dec 15"
     },
     {
       "id": "c5",
@@ -160,7 +184,13 @@
         ]
       },
       "url": "/tenders",
-      "status": "Ready for your review"
+      "status": "Ready for your review",
+      "value": 495000,
+      "term": "3 years",
+      "owner": "iris",
+      "ownerName": "Iris",
+      "competitors": 3,
+      "next": "You sign the pricing form"
     },
     {
       "id": "c6",
@@ -183,7 +213,13 @@
         ],
         "need": []
       },
-      "url": "/tenders"
+      "url": "/tenders",
+      "value": 168000,
+      "term": "2 years",
+      "owner": "mila",
+      "ownerName": "Mila",
+      "competitors": 7,
+      "next": "Award expected Dec 26"
     },
     {
       "id": "c7",
@@ -205,7 +241,15 @@
         "need": []
       },
       "url": "/tenders",
-      "status": "Won"
+      "status": "Won",
+      "value": 742000,
+      "term": "3 years",
+      "owner": "atlas",
+      "ownerName": "Atlas",
+      "competitors": 8,
+      "next": "Contract starts Jan 4",
+      "won": true,
+      "rank": "Ranked 1st of 8"
     }
   ]
 }

@@ -82,6 +82,14 @@ a{color:inherit}
 .meter i{display:block;height:100%;border-radius:4px}
 .status{margin-top:10px;font-size:12.5px;background:var(--mark);padding:4px 8px;border-radius:4px;display:inline-block}
 .reqd{margin-top:10px;font-size:12px;font-weight:600;color:var(--go)}
+.value{margin-top:8px;font-size:12.5px;color:var(--ink-soft)}.value b{font-family:var(--display);font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.next{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--paper-deep);font-size:12.5px;color:var(--ink-2)}
+.owner{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.owner img{width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--red-tint)}
+.next .owner::after{content:"\00b7";color:var(--ink-faint);font-weight:400;margin-left:2px}
+.lane-total{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-soft)}
+.status.won{background:var(--go);color:#fff;font-weight:700}
+.stat.big b{color:var(--red-deep)}.stat.win b{color:var(--go)}
 .s-high{background:var(--go)}.s-mid{background:var(--amber)}.s-low{background:var(--ink-faint)}
 
 /* Drawer */
@@ -178,6 +186,9 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     const left = days === 0 ? "today" : days === 1 ? "1 day left" : `${days} days left`;
     return { text: days > 60 ? card.closesLabel.replace(/, open until /, " · ") : `${left} · ${card.closesLabel.replace(/^\w+ /, "").replace(/, .*$/, "")}`, cls: days <= 7 ? "soon" : "" };
   }
+  const money = (v) => v >= 1e6 ? `$${(v / 1e6).toFixed(2).replace(/\.?0+$/, "")}M` : `$${Math.round(v / 1e3)}K`;
+  const sum = (cards) => cards.reduce((a, c) => a + (c.value || 0), 0);
+  const owner = (c) => c.owner ? el("span", { class: "owner" }, el("img", { src: `/assets/agents/${c.owner}.jpg?v=3`, alt: "", width: 22, height: 22 }), el("span", { text: c.ownerName })) : null;
   const meter = (s) => el("span", { class: "meter" }, el("i", { class: scoreClass(s), style: `width:${s}%` }));
 
   function render() {
@@ -187,6 +198,8 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     const by = (lane) => board.cards.filter((c) => c.lane === lane);
     const open = by("scouted").filter((c) => new Date(c.closes) > Date.now());
     $("#stats").replaceChildren(
+      el("div", { class: "stat big" }, el("b", { text: money(sum(board.cards.filter((c) => c.lane !== "results" && c.lane !== "scouted"))) }), el("span", { text: "in your pipeline" })),
+      el("div", { class: "stat win" }, el("b", { text: money(sum(board.cards.filter((c) => c.won))) }), el("span", { text: "won so far" })),
       el("div", { class: "stat" }, el("b", { text: open.length }), el("span", { text: "open matches" })),
       el("div", { class: "stat" }, el("b", { text: by("to-submit").length }), el("span", { text: "in progress" })),
       el("div", { class: "stat" }, el("b", { text: by("submitted").length }), el("span", { text: "submitted" })),
@@ -195,7 +208,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     $("#board").replaceChildren(...board.lanes.map((lane) => {
       const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
       return el("div", { class: "lane" },
-        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length })),
+        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), cards.length ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
         el("p", { class: "lane-hint", text: lane.hint }),
         cards.length ? cards.map((c) => {
           const due = dueInfo(c);
@@ -204,8 +217,10 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
             el("p", { class: "buyer", text: c.buyer }),
             el("h3", { text: c.title }),
             el("span", { class: "ref", text: c.ref }),
+            c.value ? el("div", { class: "value" }, el("b", { text: money(c.value) }), el("span", { text: ` est. value · ${c.term}` })) : null,
             el("div", { class: "meta" }, el("span", { class: `due ${due.cls}`, text: due.text }), el("span", { class: "score", title: "Fit score out of 100" }, meter(c.score), `${c.score}/100`)),
-            c.status ? el("div", { class: "status", text: c.status }) : null,
+            c.status ? el("div", { class: `status${c.won ? " won" : ""}`, text: c.won && c.rank ? `${c.status} · ${c.rank}` : c.status }) : null,
+            c.next || c.owner ? el("div", { class: "next" }, owner(c), c.next ? el("span", { class: "next-text", text: c.next }) : null) : null,
             s[c.id] ? el("div", { class: "reqd", text: s[c.id] === "bid" ? "You asked us to bid" : s[c.id] === "pass" ? "You passed" : "Note sent" }) : null,
           );
         }) : el("div", { class: "empty", text: "Nothing here yet" }),
@@ -241,11 +256,15 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
         el("button", { class: "close", type: "button", "aria-label": "Close", onclick: closeCard }, "×"),
         el("p", { class: "buyer", text: c.buyer }),
         el("h2", { id: "d-title", text: c.title }),
-        c.status ? el("div", { class: "status", text: c.status }) : null,
+        c.status ? el("div", { class: `status${c.won ? " won" : ""}`, text: c.status }) : null,
         el("dl", { class: "facts" },
           el("div", {}, el("dt", { text: "Reference" }), el("dd", { class: "mono", text: c.ref })),
           el("div", {}, el("dt", { text: "Closes" }), el("dd", { text: c.closesLabel })),
           el("div", {}, el("dt", { text: "Type" }), el("dd", { text: c.type })),
+          c.value ? el("div", {}, el("dt", { text: "Est. contract value" }), el("dd", { text: `${money(c.value)} over ${c.term}` })) : null,
+          c.competitors ? el("div", {}, el("dt", { text: c.lane === "results" ? "Bidders" : "Likely bidders" }), el("dd", { text: c.rank || `About ${c.competitors}` })) : null,
+          c.ownerName ? el("div", {}, el("dt", { text: "On it" }), el("dd", {}, owner(c))) : null,
+          c.next ? el("div", {}, el("dt", { text: "Next step" }), el("dd", { text: c.next })) : null,
           el("div", {}, el("dt", { text: "Time left" }), el("dd", { text: due.cls === "past" ? "Closed" : due.text.split(" · ")[0] })),
         ),
         el("div", { class: "big-score" }, el("b", { text: c.score }), el("div", { style: "flex:1" }, meter(c.score), el("small", { text: `${scoreWord(c.score)} · fit score out of 100` }))),
@@ -254,8 +273,8 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
         el("h4", { text: "In short" }), el("p", { text: c.summary }),
         el("h4", { text: "What they're buying" }), el("p", { text: c.brief.buying }),
         el("h4", { text: "Why it fits you" }), list(c.brief.fit),
-        el("h4", { text: "Watch out for" }), list(c.brief.watch),
-        el("h4", { text: "What we need from you" }), list(c.brief.need, "need"),
+        c.brief.watch?.length ? [el("h4", { text: "Watch out for" }), list(c.brief.watch)] : null,
+        c.brief.need?.length ? [el("h4", { text: "What we need from you" }), list(c.brief.need, "need")] : null,
         el("a", { class: "notice-link", href: c.url, target: "_blank", rel: "noopener noreferrer" }, "Open the official notice ↗"),
       ),
       el("div", { class: "actions" }, note, el("div", { class: "row" }, actions), msg),
