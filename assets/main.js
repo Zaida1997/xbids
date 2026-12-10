@@ -317,3 +317,18 @@ if (form) {
     }
   });
 }
+
+// Crew: cycle each AI teammate's live status
+(() => {
+  const items = [...document.querySelectorAll(".crew-status[data-status]")];
+  if (!items.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  items.forEach((el, n) => {
+    const lines = JSON.parse(el.dataset.status);
+    const text = el.querySelector(".crew-text");
+    let i = 0;
+    setTimeout(() => setInterval(() => {
+      text.classList.add("out");
+      setTimeout(() => { i = (i + 1) % lines.length; text.textContent = lines[i]; text.classList.remove("out"); }, 300);
+    }, 3600), 600 + n * 450);
+  });
+})();
