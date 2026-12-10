@@ -367,6 +367,16 @@ if (form) {
       drawChips(true); setPortalHref();
     }, 650);
   };
+  // No name yet: the portal button sends them back up to type it
+  document.getElementById("crew-portal")?.addEventListener("click", (e) => {
+    if (co) return;
+    e.preventDefault();
+    input?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+    input?.focus({ preventScroll: true });
+    input?.closest(".crew-gate")?.classList.remove("nudge");
+    void input?.offsetWidth;
+    input?.closest(".crew-gate")?.classList.add("nudge");
+  });
   const state = items.map((el) => ({ el, lines: JSON.parse(el.dataset.status), i: 0, text: el.querySelector(".crew-text") }));
   const show = (s) => { s.text.textContent = fill(s.lines[s.i]); };
   if (input) {
@@ -378,9 +388,8 @@ if (form) {
       const pb = document.getElementById("crew-portal");
       lookupIndustry(co);
       if (pb) {
-        pb.hidden = !co;
         setPortalHref();
-        document.getElementById("crew-portal-co").textContent = /s$/i.test(co) ? `${co}'` : `${co}'s`;
+        document.getElementById("crew-portal-co").textContent = !co ? "your" : /s$/i.test(co) ? `${co}'` : `${co}'s`;
       }
       state.forEach(show);
       clearTimeout(flashT);

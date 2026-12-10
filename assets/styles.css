@@ -1178,3 +1178,10 @@ h3 { letter-spacing: -0.01em; }
 .crew-ind-chips .chip { border: 1px solid #2f3336; background: #16181c; color: #b5bec6; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
 .crew-ind-chips .chip:hover { border-color: #536471; color: #fff; }
 .crew-ind-chips .chip.on { background: #1d9bf0; border-color: #1d9bf0; color: #fff; }
+
+/* Crew footer: the portal button is the one call to action */
+.crew-foot { flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.crew-foot .crew-portal { padding: 18px 34px; font-size: 1.2rem; }
+.crew-portal-hint { color: #8b98a5; font-size: .9rem; }
+.crew-gate.nudge input { animation: nudge .45s ease; }
+@keyframes nudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
