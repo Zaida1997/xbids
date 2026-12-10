@@ -93,6 +93,8 @@ a{color:inherit}
 .live-tag{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--go);background:var(--go-tint);padding:3px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:5px}
 .live-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--go)}
 .preview-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px clamp(16px,3vw,32px) 0;padding:12px 16px;background:var(--red-tint);border:1px solid #bfe2fb;border-radius:10px;font-size:14px;color:var(--ink-2)}
+.preview-cta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.preview-cta small{font-size:12px;color:var(--ink-soft)}
+@media (max-width:760px){.preview-cta{align-items:stretch;width:100%}.preview-cta small{text-align:center}}
 .preview-bar .btn{padding:9px 16px;text-decoration:none;white-space:nowrap}
 .msg a{color:var(--red-deep);font-weight:700}
 .s-high{background:var(--go)}.s-mid{background:var(--amber)}.s-low{background:var(--ink-faint)}
@@ -153,7 +155,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 <main id="app" hidden>
   <div class="preview-bar" id="preview-bar" hidden>
     <span><b>This is what <span id="preview-co"></span> board would look like.</b> <span id="preview-tail">Sample tenders and values; your real one fills with live matches.</span></span>
-    <a class="btn red" href="/fit-report">Get my free fit report</a>
+    <span class="preview-cta"><a class="btn red" id="preview-go" href="/fit-report">Start my real board <span aria-hidden="true">&rarr;</span></a><small>Free · your matches by email in 2 business days</small></span>
   </div>
   <section class="head">
     <div>
@@ -304,7 +306,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.toLowerCase()} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {

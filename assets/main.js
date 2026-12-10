@@ -262,7 +262,12 @@ if (form) {
   const label = button.textContent;
 
   // Arriving from /tenders with a specific tender in mind
-  const tender = new URLSearchParams(location.search).get("tender");
+  const qs = new URLSearchParams(location.search);
+  const tender = qs.get("tender");
+  // Arriving from a preview board: carry the company and industry over
+  const co = (qs.get("co") || "").slice(0, 60), ind = qs.get("ind") || "";
+  if (co && form.elements.company && !form.elements.company.value) form.elements.company.value = co;
+  if (ind && form.elements.industry && [...form.elements.industry.options].some((o) => o.value === ind)) form.elements.industry.value = ind;
   if (tender && form.elements.services && !form.elements.services.value) form.elements.services.value = "I want to bid on: " + tender.slice(0, 600);
 
   // Turnstile callbacks: clear the "complete the check" message once it passes
