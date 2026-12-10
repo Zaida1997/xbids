@@ -334,6 +334,13 @@ if (form) {
     input.addEventListener("input", () => {
       co = input.value.trim().replace(/\s+/g, " ");
       title.textContent = co || "your company";
+      document.querySelector(".crew")?.classList.toggle("named", !!co);
+      const pb = document.getElementById("crew-portal");
+      if (pb) {
+        pb.hidden = !co;
+        pb.href = `/preview?co=${encodeURIComponent(co)}`;
+        document.getElementById("crew-portal-co").textContent = /s$/i.test(co) ? `${co}'` : `${co}'s`;
+      }
       state.forEach(show);
       clearTimeout(flashT);
       document.querySelectorAll(".crew-agent").forEach((a) => a.classList.add("flash"));

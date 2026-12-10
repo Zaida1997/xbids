@@ -67,17 +67,18 @@ description: RFP and proposal writing for government contracts in Canada and the
 
 <section class="crew" aria-labelledby="crew-title">
   <div class="wrap">
+    <form class="crew-try crew-gate reveal" onsubmit="return false">
+      <label for="crew-co"><span class="step">1</span> First, what's your company called?</label>
+      <div><input id="crew-co" type="text" maxlength="40" placeholder="Type your company name" autocomplete="organization"><span class="pulse" aria-hidden="true"></span></div>
+      <small>We'll set up your team and a sample bid board under your name. Nothing is saved.</small>
+    </form>
     <div class="crew-head reveal">
       <div>
         <p class="eyebrow">Meet your team</p>
         <h2 id="crew-title">A bid team built for <span class="crew-co" data-co-title>your company</span>.</h2>
         <p class="lede">Every client gets their own eight AI teammates, set up on your case studies, CVs, rates and wording. Three people lead them, and a person signs off every bid before you see it.</p>
       </div>
-      <form class="crew-try" onsubmit="return false">
-        <label for="crew-co">See them work for you</label>
-        <div><input id="crew-co" type="text" maxlength="40" placeholder="Your company name" autocomplete="organization"><span class="pulse" aria-hidden="true"></span></div>
-        <small><span data-co-count>8 of 8</span> teammates set up and working</small>
-      </form>
+      <p class="crew-count"><span data-co-count>8 of 8</span> teammates set up and working</p>
     </div>
     <div class="crew-grid reveal">
       <div class="crew-col">
@@ -109,6 +110,7 @@ description: RFP and proposal writing for government contracts in Canada and the
       </div>
     </div>
     <div class="crew-foot">
+      <a class="crew-portal" id="crew-portal" href="/preview" hidden><span class="step">2</span> View <span id="crew-portal-co">your</span> portal <span aria-hidden="true">&rarr;</span></a>
       <a class="btn btn-red" href="/fit-report">Put them on your next tender <span class="arrow" aria-hidden="true">→</span></a>
       <a class="crew-more" href="/team">How the team works together →</a>
     </div>

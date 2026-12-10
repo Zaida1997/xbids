@@ -340,9 +340,29 @@ async function handlePortalCode(req, res) {
   return json(404, { ok: false, error: "We don't recognise that code. Check your welcome email, or email bids@247labs.com." });
 }
 
+// Public preview: /preview?co=Acme shows the demo board under the visitor's company name. No login, no real data.
+const PREVIEW_SLUG = "northwind-facilities-demo";
+const cleanCo = (s) => String(s || "").replace(/[^\p{L}\p{N} &.,'()-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+async function handlePreview(req, res, url) {
+  if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405).end(); return; }
+  const portal = await loadPortal(PREVIEW_SLUG);
+  if (!portal) { res.writeHead(302, { Location: "/" }).end(); return; }
+  const co = cleanCo(url.searchParams.get("co")) || "Your company";
+  if (url.pathname === "/api/preview/board") {
+    const board = { ...portal.board, client: co, scanNote: `A preview with sample tenders. Your real board fills with live tenders matched to ${co}, scored, written and tracked here.` };
+    res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, board }));
+    return;
+  }
+  const body = (await readFile(join(ROOT, "portal.html"), "utf8")).replace(/__SLUG__/g, "preview").replace(/__CLIENT__/g, co.replace(/[<>&"]/g, ""));
+  res.writeHead(200, { "Content-Type": TYPES[".html"], ...PRIVATE_HEADERS, ...SECURITY_HEADERS });
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+
+    if (url.pathname === "/preview" || url.pathname === "/api/preview/board") { await handlePreview(req, res, url); return; }
 
     if (/^\/(api\/)?portal\//.test(url.pathname)) { await handlePortal(req, res, url); return; }
 

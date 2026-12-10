@@ -90,6 +90,9 @@ a{color:inherit}
 .lane-total{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-soft)}
 .status.won{background:var(--go);color:#fff;font-weight:700}
 .stat.big b{color:var(--red-deep)}.stat.win b{color:var(--go)}
+.preview-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px clamp(16px,3vw,32px) 0;padding:12px 16px;background:var(--red-tint);border:1px solid #bfe2fb;border-radius:10px;font-size:14px;color:var(--ink-2)}
+.preview-bar .btn{padding:9px 16px;text-decoration:none;white-space:nowrap}
+.msg a{color:var(--red-deep);font-weight:700}
 .s-high{background:var(--go)}.s-mid{background:var(--amber)}.s-low{background:var(--ink-faint)}
 
 /* Drawer */
@@ -146,6 +149,10 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 </main>
 
 <main id="app" hidden>
+  <div class="preview-bar" id="preview-bar" hidden>
+    <span><b>This is what <span id="preview-co"></span> board would look like.</b> Sample tenders and values; your real one fills with live matches.</span>
+    <a class="btn red" href="/fit-report">Get my free fit report</a>
+  </div>
   <section class="head">
     <div>
       <p class="eyebrow">Bid board · updated <span id="updated"></span></p>
@@ -164,6 +171,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 <script>
 (() => {
   const SLUG = "__SLUG__";
+  const PREVIEW = SLUG === "preview";
   const $ = (s, el = document) => el.querySelector(s);
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -236,6 +244,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     const note = el("textarea", { placeholder: "Optional note for the xBids team (supplier costs, questions, who to talk to)", "aria-label": "Note" });
     const send = async (kind, btn) => {
       if (kind === "note" && !note.value.trim()) { msg.className = "msg bad"; msg.textContent = "Write a note first."; return; }
+      if (PREVIEW) { msg.className = "msg"; msg.replaceChildren("This is a preview. ", el("a", { href: "/fit-report" }, "Get your free fit report"), " and we'll set up your real board."); return; }
       btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending...";
       const r = await fetch(`/api/portal/${SLUG}/request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: c.id, kind, note: note.value }) }).catch(() => null);
       btn.disabled = false;
@@ -287,10 +296,12 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 
   function showLogin() { $("#app").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; closeCard(); $("#pw").focus(); }
   async function load() {
-    const r = await fetch(`/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
-    if (!r || !r.ok) return showLogin();
+    const co = new URLSearchParams(location.search).get("co") || "";
+    const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
+    if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
-    $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false;
+    $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
+    if (PREVIEW) { $("#lock-label").textContent = "Preview · sample tenders"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {
