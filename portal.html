@@ -338,7 +338,8 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   }
   // Preview only: a short chat from Zaid 5 seconds in. Reply sends a message to the team; the other button starts the fit report.
   function startChat(co, ind, liveCount) {
-    if (sessionStorage.getItem("xb_zchat_closed")) return;
+    const closedKey = `xb_zchat_closed:${co.toLowerCase()}`;
+    if (sessionStorage.getItem(closedKey)) return;
     const box = $("#zchat"), msgs = $("#zchat-msgs"), typing = $("#zchat-typing");
     const say = (text, me) => { msgs.append(el("p", { class: me ? "me" : "", text })); };
     const lines = [
@@ -357,7 +358,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
       };
       next();
     }, 5000);
-    $("#zchat-x").addEventListener("click", () => { box.hidden = true; sessionStorage.setItem("xb_zchat_closed", "1"); });
+    $("#zchat-x").addEventListener("click", () => { box.hidden = true; sessionStorage.setItem(closedKey, "1"); });
     $("#zchat-r").addEventListener("click", () => { $("#zchat-actions").hidden = true; $("#zchat-reply").hidden = false; $("#zchat-text").focus(); });
     $("#zchat-reply").addEventListener("submit", async (e) => {
       e.preventDefault();
