@@ -416,6 +416,13 @@ async function handlePreview(req, res, url) {
   const co = cleanCo(url.searchParams.get("co")) || "Your company";
   if (url.pathname === "/api/industry") {
     const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
+    const want = url.searchParams.get("ind");
+    if (want) {
+      const { tenders } = await openTenders();
+      const count = INDUSTRIES.includes(want) ? tenders.filter((t) => t.category === want).length : 0;
+      res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, count }));
+      return;
+    }
     const r = await guessIndustry(url.searchParams.get("co"), ip);
     res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, ...r, industries: INDUSTRIES }));
     return;

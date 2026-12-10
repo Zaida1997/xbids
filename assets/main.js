@@ -336,6 +336,7 @@ if (form) {
   let industry = "", industries = [], lookupT, lookupN = 0;
   const indBox = document.getElementById("crew-ind");
   const setPortalHref = () => {
+    window.xbRememberCompany?.(co, industry);
     const pb = document.getElementById("crew-portal");
     if (pb) pb.href = `/preview?co=${encodeURIComponent(co)}${industry ? `&ind=${encodeURIComponent(industry)}` : ""}`;
   };
@@ -486,4 +487,100 @@ if (form) {
   };
   [bids, size, rate].forEach((el) => el.addEventListener("input", run));
   run();
+})();
+
+
+// Zaid's chat, site-wide: 30 seconds after a visitor types their company name on the home page,
+// on whatever page they are on. Closing it hides it for that company for the rest of the visit.
+(() => {
+  const KEY = "xb_co";
+  const BOOK = "https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true";
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { return null; } };
+  const write = (v) => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
+  let timer = null;
+
+  window.xbRememberCompany = (co, ind) => {
+    co = String(co || "").trim();
+    const prev = read();
+    if (!co) { write(null); clearTimeout(timer); return; }
+    const same = prev && prev.co.toLowerCase() === co.toLowerCase();
+    write({ co, ind: ind || "", at: same ? prev.at : Date.now(), shown: same ? prev.shown : false, closed: same ? prev.closed : false });
+    schedule();
+  };
+
+  const lower = (s) => s.replace(/^IT /, "IT ").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b);
+  const skip = () => /^\/(fit-report|login|portal|preview)/.test(location.pathname);
+
+  function schedule() {
+    clearTimeout(timer);
+    const s = read();
+    if (!s || s.closed || skip()) return;
+    if (s.shown) { show(s, true); return; }
+    timer = setTimeout(() => {
+      const now = read();
+      if (!now || now.closed || now.co !== s.co) return;
+      show(now, false);
+    }, Math.max(0, s.at + 30000 - Date.now()));
+  }
+
+  const h = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) k === "text" ? (n.textContent = v) : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+    n.append(...kids.filter(Boolean));
+    return n;
+  };
+
+  async function show(s, instant) {
+    if (document.getElementById("xb-chat")) return;
+    let count = 0;
+    if (s.ind) count = (await fetch(`/api/industry?ind=${encodeURIComponent(s.ind)}`).then((r) => r.json()).catch(() => ({}))).count || 0;
+    const portal = `/preview?co=${encodeURIComponent(s.co)}${s.ind ? `&ind=${encodeURIComponent(s.ind)}` : ""}`;
+    const lines = [
+      "Hi, I'm Zaid. I run the bid desk here.",
+      count ? `I found ${count.toLocaleString("en-CA")} open ${lower(s.ind)} tenders that may fit ${s.co}.` : `I can pull the open tenders that may fit ${s.co}.`,
+      "Book a meeting with me and I'll get you started.",
+    ];
+    const msgs = h("div", { class: "xbc-msgs" });
+    const typing = h("div", { class: "xbc-typing", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
+    const status = h("p", { class: "xbc-status", role: "status" });
+    const text = h("textarea", { rows: "3", maxlength: "2000", placeholder: "Write to Zaid", "aria-label": "Your message" });
+    const email = h("input", { type: "email", placeholder: "Your work email, so Zaid can reply", "aria-label": "Your email", autocomplete: "email" });
+    const hp = h("input", { class: "xbc-hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+    const send = h("button", { class: "btn btn-red", type: "submit", text: "Send to Zaid" });
+    const form = h("form", { class: "xbc-reply", hidden: "" }, text, email, hp, send, status);
+    const actions = h("div", { class: "xbc-actions", hidden: "" },
+      h("button", { class: "btn btn-ghost", type: "button", text: "Reply", onclick: () => { actions.hidden = true; form.hidden = false; text.focus(); } }),
+      h("a", { class: "btn btn-red", href: BOOK, target: "_blank", rel: "noopener noreferrer", text: "Book a meeting" }));
+    const box = h("aside", { id: "xb-chat", class: "xbc", "aria-label": "Message from Zaid", "aria-live": "polite" },
+      h("div", { class: "xbc-head" },
+        h("img", { src: "/assets/team/zaid-asmal.jpg", alt: "", width: "40", height: "40" }),
+        h("div", {}, h("b", { text: "Zaid Asmal" }), h("small", { text: "Director of Bid Strategy, xBids" })),
+        h("button", { class: "xbc-x", type: "button", "aria-label": "Close", text: "×", onclick: () => { box.remove(); const v = read(); if (v) write({ ...v, closed: true }); } })),
+      h("div", { class: "xbc-body" }, msgs, typing, form),
+      h("a", { class: "xbc-portal", href: portal, text: `View ${/s$/i.test(s.co) ? `${s.co}'` : `${s.co}'s`} portal →` }),
+      actions);
+    document.body.append(box);
+    const v = read(); if (v) write({ ...v, shown: true });
+    const say = (t, me) => msgs.append(h("p", { class: me ? "me" : "", text: t }));
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { typing.hidden = true; lines.forEach((l) => say(l)); actions.hidden = false; }
+    else {
+      let i = 0;
+      const next = () => { typing.hidden = false; setTimeout(() => { typing.hidden = true; say(lines[i++]); i < lines.length ? setTimeout(next, 450) : (actions.hidden = false); }, i ? 1200 : 900); };
+      next();
+    }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!text.value.trim() || !email.value.trim() || !email.checkValidity()) { status.className = "xbc-status bad"; status.textContent = "Add a message and your work email."; return; }
+      send.disabled = true; status.className = "xbc-status"; status.textContent = "Sending...";
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text.value.trim(), email: email.value.trim(), company: s.co, industry: s.ind, company_url_2: hp.value }) }).catch(() => null);
+      send.disabled = false;
+      if (r && r.ok) {
+        form.hidden = true; say(text.value.trim(), true);
+        typing.hidden = false;
+        setTimeout(() => { typing.hidden = true; say(`Thanks, got it. I'll reply to ${email.value.trim()} within one business day.`); }, 1100);
+      } else { status.className = "xbc-status bad"; status.textContent = "Couldn't send. Please try again in a moment."; }
+    });
+  }
+
+  schedule();
 })();

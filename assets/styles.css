@@ -1185,3 +1185,28 @@ h3 { letter-spacing: -0.01em; }
 .crew-portal-hint { color: #8b98a5; font-size: .9rem; }
 .crew-gate.nudge input { animation: nudge .45s ease; }
 @keyframes nudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Zaid's site-wide chat */
+.xbc { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: min(360px, calc(100vw - 24px)); background: #fff; color: var(--ink); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(15,20,25,.55), 0 0 0 1px rgba(15,20,25,.06); overflow: hidden; animation: xbc-in .35s var(--ease); font-size: 15px; }
+@keyframes xbc-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.xbc-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--ink); color: #fff; }
+.xbc-head img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #1d9bf0; }
+.xbc-head b { display: block; font-size: 14px; } .xbc-head small { font-size: 11.5px; color: #8b98a5; }
+.xbc-x { margin-left: auto; border: 0; background: transparent; color: #8b98a5; font-size: 22px; line-height: 1; padding: 4px 6px; cursor: pointer; } .xbc-x:hover { color: #fff; }
+.xbc-body { padding: 14px; display: grid; gap: 8px; max-height: min(55vh, 400px); overflow-y: auto; }
+.xbc-msgs { display: grid; gap: 8px; }
+.xbc-msgs p { margin: 0; background: var(--paper-deep); border-radius: 14px 14px 14px 4px; padding: 9px 12px; font-size: 14px; line-height: 1.45; animation: xbc-in .25s ease; }
+.xbc-msgs p.me { background: #1d9bf0; color: #fff; border-radius: 14px 14px 4px 14px; justify-self: end; }
+.xbc-typing { display: inline-flex; gap: 4px; background: var(--paper-deep); border-radius: 14px; padding: 11px 13px; justify-self: start; }
+.xbc-typing[hidden] { display: none; }
+.xbc-typing i { width: 6px; height: 6px; border-radius: 50%; background: #8b98a5; animation: xbc-dot 1s infinite; } .xbc-typing i:nth-child(2) { animation-delay: .15s; } .xbc-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes xbc-dot { 50% { transform: translateY(-3px); opacity: .5; } }
+.xbc-portal { display: block; margin: 0 14px 10px; font-size: 13px; font-weight: 700; color: #1a8cd8; text-decoration: none; } .xbc-portal:hover { text-decoration: underline; }
+.xbc-actions { display: flex; gap: 8px; padding: 0 14px 14px; } .xbc-actions[hidden], .xbc-reply[hidden] { display: none; }
+.xbc-actions .btn { flex: 1; justify-content: center; padding: 11px 12px; font-size: 14px; }
+.xbc-reply { display: grid; gap: 8px; }
+.xbc-reply textarea, .xbc-reply input { font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 10px; resize: vertical; }
+.xbc-reply textarea:focus, .xbc-reply input:focus { outline: none; border-color: #1d9bf0; }
+.xbc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.xbc-status { margin: 0; font-size: 12.5px; color: var(--ink-soft); } .xbc-status.bad { color: #c0392b; }
+@media (prefers-reduced-motion: reduce) { .xbc, .xbc-msgs p, .xbc-typing i { animation: none; } }
