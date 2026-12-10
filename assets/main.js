@@ -410,6 +410,14 @@ if (form) {
     $("w-size-out").textContent = money(v);
     $("w-rate-out").textContent = `${a} in ${b}`;
     $("w-plan").textContent = name;
+    document.querySelectorAll(".tier[data-plan]").forEach((tier) => {
+      const hit = tier.querySelector(".tier-name")?.textContent.trim() === name;
+      tier.classList.toggle("recommended", hit);
+      tier.querySelector(".rec-flag")?.remove();
+      const flag = tier.querySelector(".tier-flag");
+      if (flag) flag.hidden = hit;
+      if (hit) { const rec = document.createElement("span"); rec.className = "tier-flag rec-flag"; rec.textContent = "Fits your volume"; tier.prepend(rec); }
+    });
     const ratio = won / cost;
     big.textContent = "$" + (ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1).replace(/\.0$/, ""));
     $("w-year-bids").textContent = yearBids;
