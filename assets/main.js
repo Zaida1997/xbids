@@ -645,3 +645,28 @@ document.querySelectorAll("form.pt-co").forEach((f) => {
     if (go) f.submit();
   });
 });
+
+// Security padlock: open at first, closes as the visitor scrolls down to it, then stays shut
+(() => {
+  const lock = document.querySelector(".vault-lock");
+  if (!lock || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let done = false, queued = false;
+  const set = (p) => {
+    // first 60% of the scroll swings the shackle over the body, the rest drops it in
+    lock.style.setProperty("--swing", String(Math.max(0, 1 - p / 0.6)));
+    lock.style.setProperty("--lift", String(p < 0.6 ? 1 : Math.max(0, 1 - (p - 0.6) / 0.4)));
+  };
+  const update = () => {
+    queued = false;
+    if (done) return;
+    const r = lock.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.45)));
+    set(p);
+    if (p >= 1) { done = true; lock.classList.add("locked"); removeEventListener("scroll", onScroll); }
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  set(0);
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  update();
+})();
