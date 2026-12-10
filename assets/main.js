@@ -1,0 +1,319 @@
+// xBids: navigation, triage desk, plan finder, win fee calculator, fit report form.
+
+const CONTACT_EMAIL = "bids@247labs.com";
+const WIN_FEE_RATE = 0.01;
+const WIN_FEE_CAP = 25000;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const money = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 });
+
+// ---------- Mobile navigation ----------
+const toggle = document.querySelector(".nav-toggle");
+const nav = document.querySelector(".nav");
+if (toggle && nav) {
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "Menu";
+  });
+}
+
+// ---------- Scroll reveal ----------
+const revealEls = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window && !reduceMotion) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  revealEls.forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 4) * 70}ms`;
+    io.observe(el);
+  });
+} else {
+  revealEls.forEach((el) => el.classList.add("in"));
+}
+
+// Highlighter stroke under "skip"
+document.querySelectorAll(".mark-draw").forEach((el) => {
+  requestAnimationFrame(() => el.classList.add("drawn"));
+});
+
+// Align the report's margin notes with the rows they annotate
+const report = document.querySelector(".report");
+if (report) {
+  const place = () => {
+    const top = report.getBoundingClientRect().top;
+    [["n1", "gap"], ["n2", "eval"]].forEach(([note, rowKey]) => {
+      const row = report.querySelector(`[data-row="${rowKey}"]`);
+      const el = report.querySelector(`.margin-note.${note}`);
+      if (!row || !el) return;
+      const r = row.getBoundingClientRect();
+      report.style.setProperty(`--${note}-top`, `${r.top - top + r.height / 2 - el.offsetHeight / 2}px`);
+    });
+  };
+  place();
+  window.addEventListener("resize", place);
+  document.fonts?.ready.then(place);
+}
+
+// ---------- Live triage desk (sample data) ----------
+const TENDERS = [
+  { src: "CanadaBuys", buyer: "Federal department", closes: 18, title: "Web application modernization and support services", score: 86, why: "Matches 3 recent projects · 70% technical weighting" },
+  { src: "MERX", buyer: "Provincial agency", closes: 6, title: "Enterprise licence renewal and hardware refresh", score: 31, why: "Reseller authorization required · price-only award" },
+  { src: "bids&tenders", buyer: "Ontario municipality", closes: 11, title: "Customer portal and online payments implementation", score: 78, why: "Budget published · no incumbent" },
+  { src: "BidNet Direct", buyer: "US county", closes: 21, title: "Permitting and inspections software implementation", score: 72, why: "Remote delivery allowed · insurance to confirm" },
+  { src: "BC Bid", buyer: "Health authority", closes: 9, title: "Clinical staffing and scheduling services", score: 24, why: "Staffing agency licence required · outside your services" },
+  { src: "Bonfire", buyer: "University", closes: 15, title: "Student CRM implementation and integration", score: 81, why: "Two comparable CRM builds · integration-heavy scoring" },
+  { src: "Alberta Purchasing", buyer: "Provincial ministry", closes: 13, title: "Application maintenance and support services", score: 74, why: "Support model matches yours · 3-year term" },
+  { src: "SaskTenders", buyer: "Crown corporation", closes: 4, title: "Fleet telematics hardware supply", score: 18, why: "Hardware supply only · no services component" },
+  { src: "CanadaBuys", buyer: "Federal agency", closes: 25, title: "Digital accessibility audit and remediation", score: 83, why: "WCAG work on file · bilingual reviewer available" },
+  { src: "Biddingo", buyer: "School board", closes: 10, title: "Custodial services for 14 schools", score: 12, why: "Outside your services" },
+];
+const BID_AT = 60;
+
+const desk = document.querySelector("#desk");
+const feed = document.querySelector("#desk-feed");
+if (desk && feed && !reduceMotion) {
+  const counters = {
+    scan: document.querySelector("#c-scan"),
+    bid: document.querySelector("#c-bid"),
+    skip: document.querySelector("#c-skip"),
+  };
+  const counts = { scan: 8512, bid: 0, skip: 0 };
+  const MAX_ROWS = 4;
+  let next = 0;
+  let timer = null;
+  let visible = true;
+
+  const render = () => {
+    counters.scan.textContent = money.format(counts.scan);
+    counters.bid.textContent = counts.bid;
+    counters.skip.textContent = counts.skip;
+  };
+
+  const row = (t) => {
+    const li = document.createElement("li");
+    li.className = "tender";
+    if (t.score < BID_AT) li.style.setProperty("--tilt", "4deg");
+    li.innerHTML = `
+      <div class="tender-meta"><span></span><span></span><span class="closes"></span></div>
+      <p class="tender-title"></p>
+      <div class="meter"><div class="meter-track"><div class="meter-fill"></div></div><span class="meter-value">fit 0</span></div>
+      <p class="tender-why"></p>
+      <div class="stamp"></div>`;
+    const meta = li.querySelectorAll(".tender-meta span");
+    meta[0].textContent = t.src;
+    meta[1].textContent = t.buyer;
+    meta[2].textContent = `Closes in ${t.closes} days`;
+    li.querySelector(".tender-title").textContent = t.title;
+    li.querySelector(".tender-why").textContent = t.why;
+    li.querySelector(".stamp").innerHTML = `${t.score >= BID_AT ? "BID" : "SKIP"}<small>fit ${t.score}</small>`;
+    return li;
+  };
+
+  const score = (li, t) => {
+    const fill = li.querySelector(".meter-fill");
+    const value = li.querySelector(".meter-value");
+    const verdict = t.score >= BID_AT ? "is-bid" : "is-skip";
+    requestAnimationFrame(() => { fill.style.width = `${t.score}%`; });
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / 900, 1);
+      value.textContent = `fit ${Math.round(t.score * (1 - Math.pow(1 - p, 3)))}`;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => {
+      li.classList.add(verdict, "stamped");
+      counts[t.score >= BID_AT ? "bid" : "skip"] += 1;
+      render();
+    }, 1000);
+  };
+
+  const step = () => {
+    const t = TENDERS[next % TENDERS.length];
+    next += 1;
+    counts.scan += 1 + Math.floor(Math.random() * 4);
+    const li = row(t);
+    li.classList.add("entering");
+    feed.prepend(li);
+    score(li, t);
+    while (feed.children.length > MAX_ROWS + 1) feed.lastElementChild.remove();
+    render();
+  };
+
+  const start = () => {
+    if (timer || !visible || document.hidden) return;
+    timer = setInterval(step, 2800);
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+
+  // Swap the static sample for the live loop
+  desk.classList.remove("static");
+  feed.innerHTML = "";
+  for (let i = 0; i < 3; i += 1) {
+    const t = TENDERS[next++];
+    const li = row(t);
+    li.querySelector(".meter-fill").style.width = `${t.score}%`;
+    li.querySelector(".meter-value").textContent = `fit ${t.score}`;
+    li.classList.add(t.score >= BID_AT ? "is-bid" : "is-skip", "stamped");
+    li.querySelector(".stamp").style.animationDuration = "0s";
+    counts[t.score >= BID_AT ? "bid" : "skip"] += 1;
+    feed.prepend(li);
+  }
+  render();
+  setTimeout(step, 900);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      visible ? start() : stop();
+    }).observe(desk);
+  } else {
+    start();
+  }
+  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+}
+
+// ---------- Plan finder ----------
+const finder = document.querySelector("#finder");
+if (finder) {
+  const range = finder.querySelector("#bids");
+  const out = finder.querySelector("#bids-out");
+  const planEl = finder.querySelector("#finder-plan");
+  const detail = finder.querySelector("#finder-detail");
+  const tiers = [...document.querySelectorAll(".tier[data-plan]")];
+
+  const update = () => {
+    const bids = Number(range.value);
+    const pct = ((bids - range.min) / (range.max - range.min)) * 100;
+    // End the dark fill at the thumb's centre: the 26px thumb travels the track minus its own width
+    range.style.setProperty("--fill", `calc(${pct}% + ${(0.5 - pct / 100) * 26}px)`);
+    out.textContent = bids;
+
+    const match = tiers.find((t) => Number(t.dataset.rfps) >= bids);
+    tiers.forEach((t) => {
+      t.classList.toggle("recommended", t === match);
+      t.querySelector(".rec-flag")?.remove();
+      const flag = t.querySelector(".tier-flag");
+      if (flag) flag.hidden = t === match;
+      if (t === match) {
+        const rec = document.createElement("span");
+        rec.className = "tier-flag rec-flag";
+        rec.textContent = "Fits your volume";
+        t.prepend(rec);
+      }
+    });
+
+    if (match) {
+      planEl.textContent = match.querySelector(".tier-name").textContent;
+      detail.textContent = `${bids} of ${match.dataset.rfps} RFPs a month`;
+    } else {
+      planEl.textContent = "Custom";
+      detail.textContent = `${bids} RFPs a month · let's talk`;
+    }
+  };
+
+  range.addEventListener("input", update);
+  update();
+}
+
+// ---------- Win fee calculator ----------
+const calcInput = document.querySelector("#contract-value");
+const calcOut = document.querySelector("#win-fee");
+if (calcInput && calcOut) {
+  const months = document.querySelector("#win-months");
+  const update = () => {
+    const value = Number(calcInput.value.replace(/[^0-9.]/g, "")) || 0;
+    const fee = Math.min(value * WIN_FEE_RATE, WIN_FEE_CAP);
+    calcOut.textContent = "$" + money.format(fee);
+    if (months) {
+      months.textContent = value > 0 ? `You keep $${money.format(value - fee)} of the contract.` : "";
+    }
+  };
+  calcInput.addEventListener("input", update);
+  calcInput.addEventListener("blur", () => {
+    const value = Number(calcInput.value.replace(/[^0-9.]/g, "")) || 0;
+    calcInput.value = money.format(value);
+  });
+  update();
+}
+
+// ---------- Mobile sticky CTA ----------
+const mobileCta = document.querySelector(".mobile-cta");
+if (mobileCta) {
+  const footer = document.querySelector(".site-footer");
+  const onScroll = () => {
+    const nearFooter = footer && footer.getBoundingClientRect().top < window.innerHeight;
+    mobileCta.classList.toggle("show", window.scrollY > 520 && !nearFooter);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+// ---------- Fit report form ----------
+const form = document.querySelector("#fit-form");
+if (form) {
+  const status = form.querySelector(".form-status");
+  const button = form.querySelector("button[type=submit]");
+  const label = button.textContent;
+
+  // Arriving from /tenders with a specific tender in mind
+  const tender = new URLSearchParams(location.search).get("tender");
+  if (tender && form.elements.services && !form.elements.services.value) form.elements.services.value = "I want to bid on: " + tender.slice(0, 600);
+
+  // Turnstile callbacks: clear the "complete the check" message once it passes
+  window.onCaptchaPass = () => {
+    if (status.dataset.captcha) { status.textContent = ""; status.className = "form-status"; delete status.dataset.captcha; }
+  };
+  window.onCaptchaExpire = () => window.turnstile?.reset();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (form.querySelector(".cf-turnstile") && !data["cf-turnstile-response"]) {
+      status.className = "form-status err";
+      status.dataset.captcha = "1";
+      status.textContent = "Complete the security check above, then send your request.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.className = "form-status";
+    status.textContent = "";
+
+    try {
+      const res = await fetch("/api/fit-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.status === 403) {
+        window.turnstile?.reset();
+        status.className = "form-status err";
+        status.textContent = "The security check expired. Complete it again, then resend.";
+        button.disabled = false;
+        button.textContent = label;
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      window.turnstile?.reset();
+      status.className = "form-status ok";
+      status.textContent = "Request sent. Your fit report arrives by email within 2 business days.";
+      button.textContent = "Request sent";
+    } catch {
+      const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n");
+      const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Fit report request: " + (data.company || ""))}&body=${encodeURIComponent(body)}`;
+      status.className = "form-status err";
+      status.innerHTML = `The form couldn't send. <a href="${href}">Email your request instead</a> and it will be handled the same way.`;
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+}

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /start/
+
+Sitemap: https://xbids.247labs.com/sitemap.xml

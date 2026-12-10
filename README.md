@@ -1,0 +1,49 @@
+# xBids website (by 247 Labs)
+
+The 247 Labs bid desk site.
+X-style theme: white and black, #1d9bf0 accent (red #f4212e kept for "skip"), Inter + Roboto Mono, pill buttons.
+
+## Run locally
+
+    node server.js            # http://localhost:3000 (set PORT to change)
+
+
+## Edit
+
+- Page content: `pages/*.html`. Styles: `assets/styles.css` (theme tokens in `:root`, X overrides at the end).
+- Shared header, footer, site URL and contact email: top of `build.py` (`SITE`, `EMAIL`).
+- Rebuild after any edit: `python3 build.py` (writes the root `*.html`, `styles.min.css`, sitemap, robots).
+- `portal.html` (client bid portal) is standalone and not built; edit it directly.
+- Logo: `assets/logo.png`, `logo-96.png`, `logo-68.png`. Share image: `assets/og.png` (1200x630).
+
+## Placeholders to confirm before launch
+
+- Domain `xbids.247labs.com` (`SITE` in `build.py`, plus `tenders.js` user-agent and `functions/api/fit-report.js`).
+- Contact email `bids@247labs.com` (every page, `assets/main.js`, `assets/start.js`).
+
+## Fit report form
+
+- Posts to `functions/api/fit-report.js` (Cloudflare Pages Function) or `server.js` when self-hosted.
+  Set `FORM_WEBHOOK_URL` to forward requests (a CRM, Zapier or Make).
+- Protected by Cloudflare Turnstile. Add a Turnstile widget for the xBids domain, put its **site key**
+  in `pages/fit-report.html` (replacing the test key `1x00000000000000000000AA`) and rebuild, then set
+  the **secret key** as `TURNSTILE_SECRET_KEY`. Without the secret the endpoint refuses every request.
+  If the endpoint fails, the form falls back to the contact email.
+
+## Going live (Cloudflare Pages, free)
+
+1. Create a Cloudflare Pages project and upload this folder (or connect a Git repo). No build command; output directory is the root.
+2. Add the xBids domain as a custom domain on the project and point its DNS record at Cloudflare.
+
+## Tender pages for search engines
+
+`seo.js` renders the live feed as plain HTML on the server, so Google can index it:
+
+- `/tenders`: the first 60 listings, live counts and browse links are in the HTML; the search still runs in the browser.
+- `/tenders/<slug>`: one page per open tender (title, buyer, place, closing date, reference, source, link to the official notice). Closed or unknown tenders return a 404 page marked noindex.
+- `/tenders/in/<province-or-state>` and `/tenders/trade/<trade>[/in/<place>]`: landing pages built from the same feed.
+- `/sitemap.xml`: the static pages plus every page above with 3 or more open tenders, rebuilt from the feed.
+
+Only facts from the public feeds are shown, never a portal's own description text. Page layout comes from `pages/tender-shell.html` (built by `build.py`, not served on its own).
+
+After launch, add the site to Google Search Console and submit `/sitemap.xml`. Set `SITE` in `build.py` to the real domain first.

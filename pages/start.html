@@ -1,0 +1,77 @@
+---
+title: Your free proposal | xBids
+description: Confirm your company details so xBids can write your first full proposal free.
+noindex: yes
+---
+<section class="section section-ink start-hero">
+  <div class="wrap">
+    <p class="eyebrow"><span>Prepared for <span data-bind="company">you</span></span></p>
+    <h1>Your first full proposal is on us.</h1>
+    <p class="lede" style="margin-top:18px;max-width:60ch">Hi <span data-bind="greet">there</span>. These are open public tenders we matched to <span data-bind="company">your company</span>. Pick the one you want, check what we already found about you, fill in the few blanks, and we write the full proposal. You review it before anything is submitted.</p>
+  </div>
+</section>
+
+<section class="section section-sheet start-body">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Open now</p>
+      <h2>Tenders that fit you</h2>
+    </div>
+    <ol class="start-tenders" id="tenders"></ol>
+
+    <form class="form start-form" id="start-form" novalidate>
+      <input type="hidden" name="token">
+      <div class="start-hp" aria-hidden="true"><label>Leave empty<input name="company_url_2" tabindex="-1" autocomplete="off"></label></div>
+
+      <fieldset class="start-step">
+        <legend><span>1</span> Which one should we write first?</legend>
+        <div class="start-choices" id="choices"></div>
+      </fieldset>
+
+      <fieldset class="start-step">
+        <legend><span>2</span> What we already found about you</legend>
+        <p class="form-small">From your website and public records. Correct anything that's wrong or out of date.</p>
+        <div class="form-row">
+          <div class="field"><label for="legal_name">Legal company name</label><input id="legal_name" name="legal_name" autocomplete="organization"></div>
+          <div class="field"><label for="website">Website</label><input id="website" name="website" type="url"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="head_office">Head office</label><input id="head_office" name="head_office"></div>
+          <div class="field"><label for="team_size">Team size</label><input id="team_size" name="team_size"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="contact_name">Your name</label><input id="contact_name" name="contact_name" autocomplete="name" required></div>
+          <div class="field"><label for="contact_title">Your title</label><input id="contact_title" name="contact_title" autocomplete="organization-title"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="contact_email">Email</label><input id="contact_email" name="contact_email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="contact_phone">Phone</label><input id="contact_phone" name="contact_phone" type="tel" autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="services">What you do</label><textarea id="services" name="services"></textarea></div>
+        <div class="field"><label for="public_work">Public-sector work we found</label><textarea id="public_work" name="public_work"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label for="vehicles">Agreements and supplier lists you're on</label><textarea id="vehicles" name="vehicles"></textarea></div>
+          <div class="field"><label for="certs">Certifications and memberships</label><textarea id="certs" name="certs"></textarea></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="start-step">
+        <legend><span>3</span> The few things only you know</legend>
+        <p class="form-small">Rough notes are fine. We turn them into proposal language and you approve every word.</p>
+        <div class="field"><label for="references">2 or 3 past projects we can use as references <span class="hint">(client, year, rough value, and whether they'd take a call)</span></label><textarea id="references" name="references"></textarea></div>
+        <div class="field"><label for="people">Who would deliver the work <span class="hint">(names, roles, years of experience)</span></label><textarea id="people" name="people"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label for="insurance">Insurance <span class="hint">(liability and professional limits)</span></label><input id="insurance" name="insurance" placeholder="e.g. $5M CGL, $2M E&amp;O"></div>
+          <div class="field"><label for="signatory">Who signs bids <span class="hint">(name and title)</span></label><input id="signatory" name="signatory"></div>
+        </div>
+        <div class="field"><label for="notes">Anything else <span class="hint">(optional: buyers to avoid, pricing approach, what makes you different)</span></label><textarea id="notes" name="notes"></textarea></div>
+      </fieldset>
+
+      <button class="btn" type="submit">Send my details</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="form-small">Rather talk first? Email <a href="mailto:bids@247labs.com">bids@247labs.com</a> and we'll set a time. We use these details only to prepare your proposal. See the <a href="/privacy">privacy notice</a>.</p>
+    </form>
+  </div>
+</section>
+<script id="intake-data" type="application/json">{}</script>
+<script src="/assets/start.js" defer></script>

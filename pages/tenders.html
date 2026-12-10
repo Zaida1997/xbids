@@ -1,0 +1,49 @@
+---
+title: Open Government RFPs & Tenders in Canada and the US | xBids
+description: Search thousands of open government RFPs and tenders from CanadaBuys, bids&tenders and Biddingo, updated every few hours. Filter by trade, province or state, and closing date.
+nav: tenders
+---
+<section class="page-head grid-paper tenders-head">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Live tender database</p>
+      <h1>Open public tenders, all in one place.</h1>
+      <p class="lede">Every open opportunity from CanadaBuys, bids&amp;tenders and Biddingo, refreshed every few hours. Each one links to the official notice. Find one that fits, and we write the full proposal.</p>
+    </div>
+    <dl class="tender-stats" aria-live="polite">
+      <div><dt>Open now</dt><dd id="stat-open">…</dd></div>
+      <div><dt>Closing in 7 days</dt><dd id="stat-week">…</dd></div>
+      <div><dt>Updated</dt><dd id="stat-updated">…</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="tenders-body">
+  <div class="wrap">
+    <form class="tender-filters" id="tender-filters" role="search" onsubmit="return false">
+      <div class="field tf-search"><label for="tf-q">Search</label><input id="tf-q" name="q" type="search" placeholder="e.g. janitorial, website, condition assessment, Toronto" autocomplete="off"></div>
+      <div class="field"><label for="tf-cat">Trade</label><select id="tf-cat" name="cat"><option value="">All trades</option></select></div>
+      <div class="field"><label for="tf-region">Where</label><select id="tf-region" name="region"><option value="">Canada and US</option></select></div>
+      <div class="field"><label for="tf-close">Closing</label>
+        <select id="tf-close" name="close">
+          <option value="">Any date</option>
+          <option value="7">Within 7 days</option>
+          <option value="14">Within 14 days</option>
+          <option value="30">Within 30 days</option>
+          <option value="31+">More than 30 days out</option>
+        </select>
+      </div>
+    </form>
+
+    <aside class="tender-cta">
+      <p><strong>Found a tender you want?</strong> Send it to us. We write the full proposal under your company name, you review it, and we submit it once you approve.</p>
+      <a class="btn btn-small" href="/fit-report">Talk to us <span class="arrow" aria-hidden="true">→</span></a>
+    </aside>
+
+    <p class="tender-count" id="tender-count" role="status" aria-live="polite">Loading open tenders…</p>
+    <ol class="tender-list" id="tender-list"></ol>
+    <div class="tender-more"><button class="btn btn-ghost" type="button" id="tender-more" hidden>Show more</button></div>
+    <p class="form-small tender-note">Listings come from the public feeds of CanadaBuys, bids&amp;tenders and Biddingo. Always check the official notice for the current closing date, addenda and documents. Biddingo hides some buyer names on its free listings.</p>
+  </div>
+</section>
+<script src="/assets/tenders.js" defer></script>

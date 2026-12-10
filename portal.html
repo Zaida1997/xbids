@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__CLIENT__ | Bid board | xBids</title>
+<link rel="icon" href="/assets/logo-68.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--paper:#f7f9f9;--paper-deep:#eff3f4;--sheet:#fff;--ink:#0f1419;--ink-2:#272c30;--ink-soft:#536471;--ink-faint:#8b98a5;--rule:#cfd9de;--red:#1d9bf0;--red-deep:#1a8cd8;--red-tint:#e8f5fd;--go:#00ba7c;--go-tint:#e6f8f2;--amber:#b7791f;--amber-tint:#fdf3e1;--mark:#ffd400;--display:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"Roboto Mono",ui-monospace,"SF Mono",Menlo,monospace;--shadow:0 1px 0 rgba(15, 20, 25,.05),0 14px 30px -22px rgba(15, 20, 25,.55)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:3px}
+.mono{font-family:var(--mono)}
+[hidden]{display:none!important}
+
+/* Top bar */
+.bar{background:var(--ink);color:#fff;padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;gap:14px}
+.bar img{width:34px;height:34px}
+.bar .brand{font-family:var(--display);font-weight:800;letter-spacing:-.01em;font-size:15px;line-height:1.1}
+.bar .brand small{display:block;font-family:var(--mono);font-weight:500;font-size:11px;color:#8b98a5;letter-spacing:.08em;text-transform:uppercase}
+.bar .spacer{flex:1}
+.bar .lock{font-family:var(--mono);font-size:12px;color:#8b98a5;display:flex;align-items:center;gap:6px}
+.bar button{background:transparent;color:#fff;border:1px solid #2f3336;border-radius:6px;padding:6px 12px;font-size:13px}
+.bar button:hover{border-color:#fff}
+
+/* Login */
+.login{min-height:calc(100vh - 62px);display:grid;place-items:center;padding:32px 16px}
+.login-card{background:var(--sheet);border-radius:10px;box-shadow:var(--shadow);padding:36px 32px;width:100%;max-width:420px;border-top:4px solid var(--red)}
+.login-card .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+.login-card h1{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:28px;line-height:1.1;margin:0 0 10px}
+.login-card p{color:var(--ink-soft);margin:0 0 22px}
+.login-card label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.login-card input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--rule);border-radius:6px;background:#fbfcfd}
+.login-card input:focus{outline:none;border-color:var(--ink);background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:6px;padding:12px 18px;font-weight:700;background:var(--ink);color:#fff}
+.btn:hover{background:var(--ink-2)}
+.btn.red{background:var(--red)}.btn.red:hover{background:var(--red-deep)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}.btn.ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:default}
+.login-card .btn{width:100%;margin-top:16px}
+.err{color:var(--red-deep);font-size:14px;margin-top:12px;min-height:1.2em}
+.secure-note{font-size:12.5px;color:var(--ink-faint);margin-top:20px;display:flex;gap:8px;align-items:flex-start}
+
+/* Board */
+.head{padding:28px clamp(16px,3vw,32px) 8px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
+.head h1{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0}
+.head .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.head .scan{color:var(--ink-soft);font-size:14px;margin:8px 0 0;max-width:70ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.stat{background:var(--sheet);border-radius:8px;padding:10px 14px;box-shadow:var(--shadow);min-width:96px}
+.stat b{display:block;font-family:var(--display);font-size:24px;line-height:1;font-weight:800}
+.stat span{font-size:12px;color:var(--ink-soft)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(280px,1fr));gap:16px;padding:16px clamp(16px,3vw,32px) 40px;overflow-x:auto;align-items:start}
+.lane{background:var(--paper-deep);border-radius:10px;padding:12px;min-height:200px}
+.lane-head{display:flex;align-items:baseline;gap:8px;padding:2px 4px 2px}
+.lane-head h2{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.lane-head .count{font-family:var(--mono);font-size:12px;background:var(--ink);color:#fff;border-radius:20px;padding:1px 8px}
+.lane-hint{font-size:12.5px;color:var(--ink-soft);margin:2px 4px 12px}
+.empty{font-size:13px;color:var(--ink-faint);padding:18px 8px;text-align:center;border:1px dashed var(--rule);border-radius:8px}
+
+.card{background:var(--sheet);border-radius:8px;box-shadow:var(--shadow);padding:14px 14px 12px;margin-bottom:12px;cursor:pointer;border:1px solid transparent;transition:transform .15s,border-color .15s;position:relative;text-align:left;width:100%;display:block;color:inherit}
+.card:hover{border-color:var(--ink-faint);transform:translateY(-1px)}
+.card .top{position:absolute;top:-8px;right:10px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-weight:600}
+.card .buyer{font-size:12px;color:var(--ink-soft);font-weight:600;margin:0 0 3px}
+.card h3{font-size:15px;line-height:1.3;margin:0 0 8px;font-weight:700}
+.card .ref{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;min-width:0}
+.card .meta .score{margin-left:auto}
+.due{font-family:var(--mono);font-size:12px;padding:3px 7px;border-radius:4px;background:var(--paper);color:var(--ink-2);white-space:nowrap}
+.due.soon{background:var(--red-tint);color:var(--red-deep);font-weight:600}
+.due.past{background:var(--paper);color:var(--ink-faint)}
+.score{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;font-weight:600}
+.meter{width:54px;height:6px;border-radius:4px;background:var(--paper-deep);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px}
+.status{margin-top:10px;font-size:12.5px;background:var(--mark);padding:4px 8px;border-radius:4px;display:inline-block}
+.reqd{margin-top:10px;font-size:12px;font-weight:600;color:var(--go)}
+.s-high{background:var(--go)}.s-mid{background:var(--amber)}.s-low{background:var(--ink-faint)}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(15, 20, 25,.45);z-index:10}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--sheet);z-index:11;overflow-y:auto;box-shadow:-20px 0 60px -30px rgba(15, 20, 25,.6);display:flex;flex-direction:column}
+.drawer-head{padding:22px 24px 16px;border-bottom:1px solid var(--rule);position:relative}
+.drawer-head .close{position:absolute;top:14px;right:14px;border:0;background:var(--paper);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}
+.drawer-head .buyer{font-size:13px;color:var(--ink-soft);font-weight:600;margin:0 40px 4px 0}
+.drawer-head h2{font-family:var(--display);font-stretch:106%;font-size:24px;line-height:1.15;margin:0 40px 10px 0;font-weight:800}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;margin-top:14px}
+.facts div{font-size:13px}.facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}.facts dd{margin:2px 0 0;font-weight:600}
+.big-score{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;background:var(--paper);border-radius:8px}
+.big-score b{font-family:var(--display);font-size:30px;font-weight:900;line-height:1}
+.big-score .meter{flex:1;height:8px;width:auto}
+.big-score small{font-size:12px;color:var(--ink-soft)}
+.drawer-body{padding:8px 24px 24px;flex:1}
+.drawer-body h4{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:22px 0 8px}
+.drawer-body p{margin:0}
+.drawer-body ul{margin:0;padding-left:18px}.drawer-body li{margin:4px 0}
+.drawer-body .need li::marker{color:var(--red)}
+.notice-link{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:1px}
+.actions{padding:16px 24px 24px;border-top:1px solid var(--rule);background:#fafbfc}
+.actions textarea{width:100%;min-height:76px;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;resize:vertical;margin-bottom:10px}
+.actions .row{display:flex;gap:8px;flex-wrap:wrap}
+.actions .msg{font-size:13.5px;margin-top:10px;min-height:1.2em}
+.actions .msg.ok{color:var(--go)}.actions .msg.bad{color:var(--red-deep)}
+
+footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:12.5px}
+@media (max-width:760px){.bar .lock{display:none}.board{grid-template-columns:repeat(4,86vw);scroll-snap-type:x mandatory}.lane{scroll-snap-align:start}.stats{margin-left:0}.facts{grid-template-columns:1fr}}
+.bar{background:#000!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="/assets/logo-68.png" alt="">
+  <div class="brand">xBids<small>Client bid board</small></div>
+  <div class="spacer"></div>
+  <span class="lock" id="lock-label">Private and password-protected</span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<main id="login" class="login" hidden>
+  <form class="login-card" id="login-form">
+    <p class="eyebrow">Private bid board</p>
+    <h1>__CLIENT__</h1>
+    <p>Your live board of scouted tenders, bids in progress and submissions. Enter the password xBids sent you.</p>
+    <label for="pw">Password</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="btn red" type="submit" id="login-btn">Open my board</button>
+    <div class="err" id="login-err" role="alert"></div>
+    <div class="secure-note"><span aria-hidden="true">&#128274;</span><span>Encrypted connection. This board is private to your company: it isn't listed on search engines, and it only opens with your password. You stay signed in on this device for 14 days.</span></div>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <section class="head">
+    <div>
+      <p class="eyebrow">Bid board · updated <span id="updated"></span></p>
+      <h1 id="client-name"></h1>
+      <p class="scan" id="scan-note"></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="board" id="board" aria-label="Bid board"></section>
+  <footer>Click any card for the full brief, the official notice and what we need from you. Use "Bid this" or "Pass" to tell us what to do next; the xBids team gets your answer by email right away. Questions: bids@247labs.com</footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="d-title"></aside>
+
+<script>
+(() => {
+  const SLUG = "__SLUG__";
+  const $ = (s, el = document) => el.querySelector(s);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return n;
+  };
+  const sentKey = `pv_portal_sent_${SLUG}`;
+  const sent = () => { try { return JSON.parse(localStorage.getItem(sentKey) || "{}"); } catch { return {}; } };
+  const markSent = (id, kind) => { const s = sent(); s[id] = kind; localStorage.setItem(sentKey, JSON.stringify(s)); };
+  let board = null, lastFocus = null;
+
+  const scoreClass = (s) => (s >= 70 ? "s-high" : s >= 55 ? "s-mid" : "s-low");
+  const scoreWord = (s) => (s >= 80 ? "Strong fit" : s >= 70 ? "Good fit" : s >= 55 ? "Possible fit" : "Long shot");
+  function dueInfo(card) {
+    const days = Math.ceil((new Date(card.closes) - Date.now()) / 86400000);
+    if (days < 0) return { text: card.closesLabel, cls: "past" };
+    const left = days === 0 ? "today" : days === 1 ? "1 day left" : `${days} days left`;
+    return { text: days > 60 ? card.closesLabel.replace(/, open until /, " · ") : `${left} · ${card.closesLabel.replace(/^\w+ /, "").replace(/, .*$/, "")}`, cls: days <= 7 ? "soon" : "" };
+  }
+  const meter = (s) => el("span", { class: "meter" }, el("i", { class: scoreClass(s), style: `width:${s}%` }));
+
+  function render() {
+    $("#client-name").textContent = board.client;
+    $("#updated").textContent = new Date(board.updated + "T12:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+    $("#scan-note").textContent = board.scanNote || "";
+    const by = (lane) => board.cards.filter((c) => c.lane === lane);
+    const open = by("scouted").filter((c) => new Date(c.closes) > Date.now());
+    $("#stats").replaceChildren(
+      el("div", { class: "stat" }, el("b", { text: open.length }), el("span", { text: "open matches" })),
+      el("div", { class: "stat" }, el("b", { text: by("to-submit").length }), el("span", { text: "in progress" })),
+      el("div", { class: "stat" }, el("b", { text: by("submitted").length }), el("span", { text: "submitted" })),
+    );
+    const s = sent();
+    $("#board").replaceChildren(...board.lanes.map((lane) => {
+      const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
+      return el("div", { class: "lane" },
+        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length })),
+        el("p", { class: "lane-hint", text: lane.hint }),
+        cards.length ? cards.map((c) => {
+          const due = dueInfo(c);
+          return el("button", { class: "card", type: "button", onclick: (e) => openCard(c, e.currentTarget) },
+            c.top ? el("span", { class: "top", text: "Top pick" }) : null,
+            el("p", { class: "buyer", text: c.buyer }),
+            el("h3", { text: c.title }),
+            el("span", { class: "ref", text: c.ref }),
+            el("div", { class: "meta" }, el("span", { class: `due ${due.cls}`, text: due.text }), el("span", { class: "score", title: "Fit score out of 100" }, meter(c.score), `${c.score}/100`)),
+            c.status ? el("div", { class: "status", text: c.status }) : null,
+            s[c.id] ? el("div", { class: "reqd", text: s[c.id] === "bid" ? "You asked us to bid" : s[c.id] === "pass" ? "You passed" : "Note sent" }) : null,
+          );
+        }) : el("div", { class: "empty", text: "Nothing here yet" }),
+      );
+    }));
+  }
+
+  function openCard(c, from) {
+    lastFocus = from;
+    const due = dueInfo(c);
+    const list = (items, cls) => el("ul", { class: cls || "" }, (items || []).map((t) => el("li", { text: t })));
+    const msg = el("div", { class: "msg", role: "status" });
+    const note = el("textarea", { placeholder: "Optional note for the xBids team (supplier costs, questions, who to talk to)", "aria-label": "Note" });
+    const send = async (kind, btn) => {
+      if (kind === "note" && !note.value.trim()) { msg.className = "msg bad"; msg.textContent = "Write a note first."; return; }
+      btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending...";
+      const r = await fetch(`/api/portal/${SLUG}/request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: c.id, kind, note: note.value }) }).catch(() => null);
+      btn.disabled = false;
+      if (r && r.status === 401) return showLogin();
+      if (r && r.ok) {
+        markSent(c.id, kind); note.value = "";
+        msg.className = "msg ok";
+        msg.textContent = kind === "bid" ? "Sent. We'll confirm and start the bid." : kind === "pass" ? "Got it, we'll pass on this one." : "Note sent to the xBids team.";
+        render();
+      } else { msg.className = "msg bad"; msg.textContent = "Couldn't send. Please email bids@247labs.com instead."; }
+    };
+    const actions = c.lane === "scouted"
+      ? [el("button", { class: "btn red", type: "button", onclick: (e) => send("bid", e.currentTarget) }, "Bid this"), el("button", { class: "btn ghost", type: "button", onclick: (e) => send("pass", e.currentTarget) }, "Pass"), el("button", { class: "btn ghost", type: "button", onclick: (e) => send("note", e.currentTarget) }, "Send note only")]
+      : [el("button", { class: "btn", type: "button", onclick: (e) => send("note", e.currentTarget) }, "Send note to the team")];
+    const d = $("#drawer");
+    d.replaceChildren(
+      el("div", { class: "drawer-head" },
+        el("button", { class: "close", type: "button", "aria-label": "Close", onclick: closeCard }, "×"),
+        el("p", { class: "buyer", text: c.buyer }),
+        el("h2", { id: "d-title", text: c.title }),
+        c.status ? el("div", { class: "status", text: c.status }) : null,
+        el("dl", { class: "facts" },
+          el("div", {}, el("dt", { text: "Reference" }), el("dd", { class: "mono", text: c.ref })),
+          el("div", {}, el("dt", { text: "Closes" }), el("dd", { text: c.closesLabel })),
+          el("div", {}, el("dt", { text: "Type" }), el("dd", { text: c.type })),
+          el("div", {}, el("dt", { text: "Time left" }), el("dd", { text: due.cls === "past" ? "Closed" : due.text.split(" · ")[0] })),
+        ),
+        el("div", { class: "big-score" }, el("b", { text: c.score }), el("div", { style: "flex:1" }, meter(c.score), el("small", { text: `${scoreWord(c.score)} · fit score out of 100` }))),
+      ),
+      el("div", { class: "drawer-body" },
+        el("h4", { text: "In short" }), el("p", { text: c.summary }),
+        el("h4", { text: "What they're buying" }), el("p", { text: c.brief.buying }),
+        el("h4", { text: "Why it fits you" }), list(c.brief.fit),
+        el("h4", { text: "Watch out for" }), list(c.brief.watch),
+        el("h4", { text: "What we need from you" }), list(c.brief.need, "need"),
+        el("a", { class: "notice-link", href: c.url, target: "_blank", rel: "noopener noreferrer" }, "Open the official notice ↗"),
+      ),
+      el("div", { class: "actions" }, note, el("div", { class: "row" }, actions), msg),
+    );
+    $("#scrim").hidden = false; d.hidden = false; $(".close", d).focus();
+  }
+  function closeCard() { $("#scrim").hidden = true; $("#drawer").hidden = true; lastFocus?.focus(); }
+  $("#scrim").addEventListener("click", closeCard);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeCard(); });
+
+  function showLogin() { $("#app").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; closeCard(); $("#pw").focus(); }
+  async function load() {
+    const r = await fetch(`/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
+    if (!r || !r.ok) return showLogin();
+    board = (await r.json()).board;
+    $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false;
+    render();
+  }
+  $("#login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#login-btn"), err = $("#login-err");
+    btn.disabled = true; err.textContent = "";
+    const r = await fetch(`/api/portal/${SLUG}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }).catch(() => null);
+    btn.disabled = false;
+    if (r && r.ok) { $("#pw").value = ""; return load(); }
+    err.textContent = (r && (await r.json().catch(() => ({}))).error) || "Couldn't reach the server. Try again.";
+  });
+  $("#logout").addEventListener("click", async () => { await fetch(`/api/portal/${SLUG}/logout`, { method: "POST" }).catch(() => null); showLogin(); });
+  load();
+})();
+</script>
+</body>
+</html>

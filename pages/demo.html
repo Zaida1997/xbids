@@ -1,0 +1,46 @@
+---
+title: Live Demo: A Bid Desk for GenPack | xBids
+description: Watch xBids read a client's profile, scan the portals and run 10 RFPs through every stage, from first match to award.
+nav: demo
+noindex: yes
+---
+<section class="page-head grid-paper demo-head">
+  <div class="wrap">
+    <p class="eyebrow">Live demo</p>
+    <h1>See xBids run a bid desk for GenPack.</h1>
+    <p class="lede">GenPack Assembly Services is an Ontario electronics manufacturer and a 247 Labs client. Press run and watch xBids read its profile, scan the portals and move 10 RFPs through every stage.</p>
+    <div class="actions">
+      <button class="btn" id="demo-run" type="button">Run the GenPack demo <span class="arrow" aria-hidden="true">→</span></button>
+      <button class="btn btn-ghost" id="demo-reset" type="button" hidden>Reset</button>
+    </div>
+    <p class="demo-disclaimer">Demo data: the 10 tenders are illustrative examples, not live notices.</p>
+  </div>
+</section>
+
+<section class="section demo-body" id="demo-body" hidden>
+  <div class="wrap">
+    <div class="demo-steps" id="demo-steps" aria-live="polite"></div>
+
+    <div class="demo-profile card" id="demo-profile" hidden>
+      <div class="demo-profile-head">
+        <div class="demo-avatar" aria-hidden="true">G</div>
+        <div>
+          <h2>GenPack Assembly Services</h2>
+          <p class="demo-handle">Electronics manufacturing services · Ontario, Canada</p>
+        </div>
+        <span class="demo-source">From the 247 Labs case study</span>
+      </div>
+      <ul class="demo-tags" id="demo-tags"></ul>
+    </div>
+
+    <div class="demo-stats" id="demo-stats" hidden></div>
+    <div class="demo-board" id="demo-board"></div>
+  </div>
+</section>
+
+<dialog class="demo-dialog" id="demo-dialog">
+  <form method="dialog"><button class="demo-close" aria-label="Close">×</button></form>
+  <div id="demo-detail"></div>
+</dialog>
+
+<script src="/assets/demo.js" defer></script>
