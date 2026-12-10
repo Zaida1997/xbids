@@ -490,7 +490,7 @@ if (form) {
 })();
 
 
-// Zaid's chat, site-wide: 30 seconds after a visitor types their company name on the home page,
+// Zaid's chat, site-wide: 15 seconds after a visitor types their company name on the home page,
 // on whatever page they are on. Closing it hides it for that company for the rest of the visit.
 (() => {
   const KEY = "xb_co";
@@ -520,7 +520,7 @@ if (form) {
       const now = read();
       if (!now || now.closed || now.co !== s.co) return;
       show(now, false);
-    }, Math.max(0, s.at + 30000 - Date.now()));
+    }, Math.max(0, s.at + 15000 - Date.now()));
   }
 
   const h = (tag, attrs = {}, ...kids) => {
