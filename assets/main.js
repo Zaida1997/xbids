@@ -586,8 +586,62 @@ if (form) {
 })();
 
 // Your-portal page: remember the company, then open their preview board
-document.querySelectorAll("form.pt-co").forEach((f) => f.addEventListener("submit", (e) => {
-  const co = f.querySelector("input").value.trim().replace(/\s+/g, " ").slice(0, 40);
-  if (!co) { e.preventDefault(); return; }
-  window.xbRememberCompany?.(co, "");
-}));
+// Same industry checker as the home page: /api/industry guesses it as they type, chips let them correct it
+document.querySelectorAll("form.pt-co").forEach((f) => {
+  const input = f.querySelector("input[name=co]");
+  const hid = Object.assign(document.createElement("input"), { type: "hidden", name: "ind", disabled: true });
+  const box = document.createElement("div");
+  box.className = "crew-ind pt-ind"; box.hidden = true; box.setAttribute("aria-live", "polite");
+  const q = document.createElement("p"); q.className = "crew-ind-q";
+  const chips = document.createElement("div"); chips.className = "crew-ind-chips"; chips.setAttribute("role", "radiogroup"); chips.setAttribute("aria-label", "Your industry");
+  box.append(q, chips); f.append(hid, box);
+  let industry = "", industries = [], t, n = 0, pending = null;
+  const clean = () => input.value.trim().replace(/\s+/g, " ").slice(0, 40);
+  const say = (msg, name, tail) => { const bold = document.createElement("b"); bold.textContent = name; q.replaceChildren(msg + " ", bold, tail); };
+  const draw = (guessed) => {
+    hid.value = industry; hid.disabled = !industry;
+    box.hidden = !clean() || !industries.length;
+    if (industry) say(guessed ? "Looks like you're in" : "Showing tenders for", industry, guessed ? ". Not right? Pick yours:" : ".");
+    else say("Which industry are you in?", "", "");
+    chips.replaceChildren(...industries.map((name) => {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "chip" + (name === industry ? " on" : ""); c.textContent = name;
+      c.setAttribute("role", "radio"); c.setAttribute("aria-checked", String(name === industry));
+      c.addEventListener("click", () => { industry = name; draw(false); });
+      return c;
+    }));
+  };
+  const check = (name) => {
+    const k = ++n;
+    box.hidden = false; say("Checking what you do", "", "..."); chips.replaceChildren();
+    pending = fetch(`/api/industry?co=${encodeURIComponent(name)}`).then((x) => x.json()).catch(() => null).then((r) => {
+      if (k !== n) return;
+      pending = null;
+      if (r) { industries = r.industries || industries; industry = r.industry || ""; }
+      draw(true);
+    });
+    return pending;
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(t); n++; pending = null; industry = ""; hid.disabled = true;
+    const name = clean();
+    if (name.length < 2) { box.hidden = true; return; }
+    t = setTimeout(() => check(name), 650);
+  });
+  let go = false;
+  f.addEventListener("submit", async (e) => {
+    const co = clean();
+    if (!co) { e.preventDefault(); input.focus(); return; }
+    if (go) return;
+    // Enter pressed before the check came back: finish it first, so the board opens in the right industry
+    if (!industry && co.length >= 2) {
+      e.preventDefault();
+      clearTimeout(t);
+      await (pending || check(co));
+      go = true;
+    }
+    input.value = co;
+    window.xbRememberCompany?.(co, industry);
+    if (go) f.submit();
+  });
+});

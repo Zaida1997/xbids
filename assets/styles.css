@@ -1247,3 +1247,14 @@ h3 { letter-spacing: -0.01em; }
 .pt-co input:focus { outline: none; border-color: #1d9bf0; box-shadow: 0 0 0 4px rgba(29,155,240,.18); }
 .pt-or { font-size: .9rem; color: var(--ink-soft); margin: 6px 0 0; }
 .pt-or a { color: inherit; text-decoration: underline; }
+
+.pt-co .pt-ind { display: block; margin-top: 4px; }
+.pt-co .pt-ind[hidden] { display: none; }
+.pt-co .crew-ind-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cta-band .pt-ind .crew-ind-q { color: rgba(255,255,255,.85); }
+.pt-co .pt-ind { text-align: left; }
+.pt-co .crew-ind-chips { justify-content: flex-start; }
+.page-head .pt-ind .crew-ind-q { color: var(--ink-soft); }
+.page-head .pt-ind .chip { background: #fff; border-color: var(--rule); color: var(--ink-soft); }
+.page-head .pt-ind .chip:hover { border-color: var(--ink); color: var(--ink); }
+.page-head .pt-ind .chip.on { background: #1d9bf0; border-color: #1d9bf0; color: #fff; }
