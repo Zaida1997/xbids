@@ -190,7 +190,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   </div>
   <div class="zchat-actions" id="zchat-actions" hidden>
     <button class="btn ghost" type="button" id="zchat-r">Reply</button>
-    <a class="btn red" id="zchat-go" href="/fit-report">Start my real board</a>
+    <a class="btn red" id="zchat-go" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener noreferrer">Book a meeting</a>
   </div>
 </aside>
 
@@ -346,8 +346,8 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
       `Hi, I'm Zaid. I run the bid desk here.`,
       ind ? `Those ${liveCount || ""} ${ind.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders are real and open right now. Want me to check which ones ${co} could actually win?`.replace("  ", " ")
           : `Want me to pull the real tenders that fit ${co} and tell you which ones are worth bidding?`,
+      `Book a meeting with me and I'll get you started.`,
     ];
-    $("#zchat-go").href = `/fit-report?co=${encodeURIComponent(co)}${ind ? `&ind=${encodeURIComponent(ind)}` : ""}`;
     setTimeout(() => {
       box.hidden = false;
       let i = 0;
