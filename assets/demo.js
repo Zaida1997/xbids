@@ -137,25 +137,26 @@
     return el("button", { class: `demo-card lane-${r.lane}`, type: "button", onclick: () => openDetail(r) },
       el("div", { class: "demo-card-top" },
         el("span", { class: "demo-portal", text: r.portal }),
-        el("span", { class: "demo-fit", text: `fit ${r.fit}` })),
+        r.live ? el("span", { class: "demo-fit demo-live", text: "Live" }) : el("span", { class: "demo-fit", text: `fit ${r.fit}` })),
       el("h3", { text: r.title }),
       el("p", { class: "demo-buyer", text: `${r.buyer} · ${r.value}` }),
-      el("p", { class: "demo-chips" }, ...(() => { const c = { 1: 0, 2: 0, 0: 0 }; r.reqs.forEach(([, st]) => c[st]++);
+      r.live ? el("p", { class: "demo-chips" }, el("span", { class: "ok", text: "Open now" })) : el("p", { class: "demo-chips" }, ...(() => { const c = { 1: 0, 2: 0, 0: 0 }; r.reqs.forEach(([, st]) => c[st]++);
         return [el("span", { class: "ok", text: `${c[1]} met` }), c[2] ? el("span", { class: "partial", text: `${c[2]} partial` }) : null, c[0] ? el("span", { class: "gap", text: `${c[0]} gap` }) : null].filter(Boolean); })()),
       r.progress ? el("div", { class: "demo-progress" }, el("span", { style: `width:${r.progress}%` })) : null,
       el("p", { class: "demo-date", text: dateLine(r) }));
   }
 
   function openDetail(r) {
+    const who = window.__xbDemoWho || "GenPack";
     const lane = LANES.find((l) => l.id === r.lane);
     $("#demo-detail").replaceChildren(
       el("p", { class: "demo-stage", text: lane.title }),
       el("h2", { text: r.title }),
       el("p", { class: "demo-buyer", text: `${r.buyer} · ${r.portal} · ${r.value} · ${dateLine(r)}` }),
-      el("div", { class: "demo-meter" }, el("span", { style: `width:${r.fit}%` }), el("b", { text: `Fit ${r.fit}/100` })),
-      el("h3", { text: "Why it fits GenPack" }),
+      r.live ? null : el("div", { class: "demo-meter" }, el("span", { style: `width:${r.fit}%` }), el("b", { text: `Fit ${r.fit}/100` })),
+      el("h3", { text: `Why it fits ${who}` }),
       el("p", { text: r.why }),
-      el("h3", { text: "Compliance check" }),
+      r.reqs.length ? el("h3", { text: "Compliance check" }) : null,
       el("ul", { class: "demo-reqs" }, r.reqs.map(([t, st]) => {
         const [cls, label] = st === 1 ? ["ok", "Met"] : st === 2 ? ["partial", "Partial"] : ["gap", "Gap"];
         return el("li", { class: cls }, el("span", { text: label }), t);
@@ -165,11 +166,13 @@
         el("li", { class: st === "strong" ? "ok" : "partial" }, el("span", { text: st === "strong" ? "On file" : "Asked for" }), t))) : null,
       el("h3", { text: "Next step" }),
       el("p", { text: r.next }),
-      el("p", { class: "demo-disclaimer", text: "Illustrative demo tender." }));
+      r.live && r.url ? el("p", {}, el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer", text: "Open the official notice ↗" })) : null,
+      el("p", { class: "demo-disclaimer", text: r.live ? "Real open tender from the live feed." : "Illustrative demo tender." }));
     $("#demo-dialog").showModal();
   }
 
   async function run() {
+    if (mine) await loadMine();
     const btn = $("#demo-run");
     btn.disabled = true;
     btn.firstChild.textContent = "Running… ";
@@ -178,7 +181,7 @@
 
     const steps = $("#demo-steps");
     steps.replaceChildren();
-    for (const [i, s] of STEPS.entries()) {
+    for (const [i, s] of steps_().entries()) {
       const row = el("div", { class: "demo-step is-active" }, el("span", { class: "demo-dot" }), el("span", { text: s }));
       steps.append(row);
       await sleep(650);
@@ -186,20 +189,21 @@
       if (i === 1) {
         $("#demo-profile").hidden = false;
         const tags = $("#demo-tags");
-        for (const t of PROFILE) { tags.append(el("li", { text: t })); await sleep(120); }
+        for (const t of profile_()) { tags.append(el("li", { text: t })); await sleep(120); }
       }
     }
 
     const stats = $("#demo-stats");
     stats.hidden = false;
     stats.replaceChildren(
-      ...[["1,512", "tenders scanned"], ["10", "matched to GenPack"], ["4", "in progress"], ["2", "submitted"], ["1", "won"]]
+      ...stats_()
         .map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
 
     const board = $("#demo-board");
     board.replaceChildren();
     for (const lane of LANES) {
-      const items = RFPS.filter((r) => r.lane === lane.id);
+      const items = rfps_().filter((r) => r.lane === lane.id);
+      if (mine && !items.length) continue;
       const col = el("section", { class: `demo-lane lane-${lane.id}` },
         el("header", {}, el("h2", { text: lane.title }), el("span", { class: "demo-count", text: items.length })),
         el("p", { class: "demo-hint", text: lane.hint }));
@@ -214,6 +218,7 @@
 
     btn.hidden = true;
     $("#demo-reset").hidden = false;
+    if (mine) { $("#demo-cta").hidden = false; }
   }
 
   function reset() {
@@ -224,10 +229,85 @@
     const btn = $("#demo-run");
     btn.hidden = false;
     btn.disabled = false;
-    btn.firstChild.textContent = "Run the GenPack demo ";
+    btn.firstChild.textContent = mine ? `Run the ${mine.co} demo ` : "Run the GenPack demo ";
+    $("#demo-cta").hidden = true;
     $("#demo-reset").hidden = true;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
+
+  // ---------- Your company: same run, with your name and real open tenders from your industry ----------
+  let mine = null, mineData = null;
+  const who_ = () => (mine ? mine.co : "GenPack");
+  Object.defineProperty(window, "__xbDemoWho", { get: who_ });
+  const lowerInd = (s) => s.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b);
+  const steps_ = () => mine ? [
+    `Setting up ${mine.co}'s profile`,
+    `Matching ${mine.co} to ${lowerInd(mineData.ind)} work`,
+    "Scanning CanadaBuys, bids&tenders and Biddingo",
+    `Finding ${mineData.count.toLocaleString("en-CA")} open ${lowerInd(mineData.ind)} tenders`,
+    "Moving matches through the bid stages",
+  ] : STEPS;
+  const profile_ = () => mine ? [mineData.ind, "Public sector buyers", "Canada and the US", "Your case studies and CVs go here"] : PROFILE;
+  const rfps_ = () => (mine ? mineData.rfps : RFPS);
+  const stats_ = () => (mine
+    ? [["1,500+", "tenders scanned"], [mineData.count.toLocaleString("en-CA"), `open in ${lowerInd(mineData.ind)}`], [String(mineData.rfps.filter((r) => r.lane === "writing").length), "in progress"], [String(mineData.rfps.filter((r) => r.lane === "submitted").length), "submitted"], [String(mineData.rfps.filter((r) => r.lane === "won").length), "won"]]
+    : [["1,512", "tenders scanned"], ["10", "matched to GenPack"], ["4", "in progress"], ["2", "submitted"], ["1", "won"]]
+  );
+
+  async function loadMine() {
+    if (mineData && mineData.co === mine.co && mineData.ind === mine.ind) return;
+    let ind = mine.ind;
+    if (!ind) ind = (await fetch(`/api/industry?co=${encodeURIComponent(mine.co)}`).then((r) => r.json()).catch(() => ({}))).industry || "Other Services";
+    const [board, count] = await Promise.all([
+      fetch(`/api/preview/board?co=${encodeURIComponent(mine.co)}&ind=${encodeURIComponent(ind)}`).then((r) => r.json()).then((d) => d.board).catch(() => null),
+      fetch(`/api/industry?ind=${encodeURIComponent(ind)}`).then((r) => r.json()).then((d) => d.count || 0).catch(() => 0),
+    ]);
+    const days = (iso) => Math.round((Date.parse(iso) - Date.now()) / day);
+    const laneOf = { "to-submit": "writing", review: "review", submitted: "submitted", results: "won" };
+    const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
+    const rfps = (board?.cards || []).filter((c) => c.lane === "scouted" ? c.live : laneOf[c.lane]).slice(0, 9).map((c) => c.live ? {
+      lane: "matched", live: true, fit: 0, portal: (c.type || "").replace("Open now on ", "") || "Live feed", buyer: c.buyer, closes: days(c.closes), value: "value in the documents",
+      title: c.title, url: c.url, why: `A real ${lowerInd(ind)} tender open right now. On your real board we read the full documents and score it against ${mine.co}'s experience before you decide.`,
+      reqs: [], next: "Your call: bid or skip.",
+    } : {
+      lane: laneOf[c.lane], fit: c.score || 75, portal: ["MERX", "bids&tenders", "CanadaBuys", "Bonfire"][c.title.length % 4], buyer: c.buyer, closes: days(c.closes), value: c.value ? money(c.value) : "",
+      title: c.title, progress: c.lane === "to-submit" ? 60 : 0, why: c.summary || "",
+      reqs: [...(c.brief?.fit || []).map((t) => [t, 1]), ...(c.brief?.need || []).map((t) => [t, 2])],
+      sources: c.lane === "to-submit" || c.lane === "review" ? [[`${mine.co} capabilities profile`, "strong"], ["Past project write-ups", "strong"], ["Insurance certificate", "requested"]] : null,
+      next: c.next || "",
+    });
+    mineData = { co: mine.co, ind, count, rfps };
+    mine.ind = ind;
+    window.xbRememberCompany?.(mine.co, ind);
+    $("#demo-portal").href = `/preview?co=${encodeURIComponent(mine.co)}&ind=${encodeURIComponent(ind)}`;
+    $("#demo-portal").firstChild.textContent = `View ${/s$/i.test(mine.co) ? `${mine.co}'` : `${mine.co}'s`} portal `;
+  }
+
+  function useCompany(co, ind) {
+    mine = co ? { co, ind: ind || "" } : null;
+    if (!mine) return;
+    mineData = null;
+    $("#demo-h1").textContent = `See xBids run a bid desk for ${co}.`;
+    document.title = `Live Demo: A Bid Desk for ${co} | xBids`;
+    $("#demo-lede").textContent = `Press run and watch xBids set up ${co}'s profile, pull real open tenders in your industry and move them through every stage.`;
+    $("#demo-note").textContent = "New matches are real open tenders. The later stages are illustrative examples.";
+    $("#demo-run").firstChild.textContent = `Run the ${co} demo `;
+    $(".demo-avatar").textContent = co.trim()[0].toUpperCase();
+    $("#demo-profile h2").textContent = co;
+    $(".demo-handle").textContent = "Sample profile · your services, regions and evidence go here";
+    $(".demo-source").textContent = "Built from your company name";
+    $("#demo-own").hidden = true;
+  }
+
+  try { const s = JSON.parse(sessionStorage.getItem("xb_co") || "null"); if (s && s.co) useCompany(s.co, s.ind); } catch {}
+  $("#demo-own").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const co = $("#demo-co").value.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!co) { $("#demo-co").focus(); return; }
+    window.xbRememberCompany?.(co, "");
+    useCompany(co, "");
+    reset(); run();
+  });
 
   $("#demo-run").addEventListener("click", run);
   $("#demo-reset").addEventListener("click", reset);
