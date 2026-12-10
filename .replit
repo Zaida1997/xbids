@@ -1,5 +1,5 @@
 run = "npm start"
-modules = ["nodejs-20"]
+modules = ["web", "python-3.12"]
 
 [[ports]]
 localPort = 3000
@@ -8,3 +8,6 @@ externalPort = 80
 [deployment]
 run = ["npm", "start"]
 deploymentTarget = "cloudrun"
+
+[nix]
+channel = "stable-25_05"
