@@ -156,7 +156,7 @@ ORGANIZATION = {
     "description": "Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and submission.",
     "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA"},
     "areaServed": [{"@type": "Country", "name": "Canada"}, {"@type": "Country", "name": "United States"}],
-    "priceRange": "$1,000–$9,000 per month",
+    "priceRange": "$1,000–$11,000 per month",
 }
 
 
