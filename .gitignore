@@ -4,3 +4,4 @@ node_modules/
 # client data: never commit
 intake/*.json
 portal/*.json
+!portal/northwind-facilities-demo.*

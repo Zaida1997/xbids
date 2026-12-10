@@ -45,6 +45,7 @@ a{color:inherit}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}.btn.ghost:hover{border-color:var(--ink)}
 .btn[disabled]{opacity:.55;cursor:default}
 .login-card .btn{width:100%;margin-top:16px}
+.switch{font-size:13.5px;margin:14px 0 0}.switch a{font-weight:600}
 .err{color:var(--red-deep);font-size:14px;margin-top:12px;min-height:1.2em}
 .secure-note{font-size:12.5px;color:var(--ink-faint);margin-top:20px;display:flex;gap:8px;align-items:flex-start}
 
@@ -57,7 +58,7 @@ a{color:inherit}
 .stat{background:var(--sheet);border-radius:8px;padding:10px 14px;box-shadow:var(--shadow);min-width:96px}
 .stat b{display:block;font-family:var(--display);font-size:24px;line-height:1;font-weight:800}
 .stat span{font-size:12px;color:var(--ink-soft)}
-.board{display:grid;grid-template-columns:repeat(4,minmax(280px,1fr));gap:16px;padding:16px clamp(16px,3vw,32px) 40px;overflow-x:auto;align-items:start}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);gap:16px;padding:16px clamp(16px,3vw,32px) 40px;overflow-x:auto;align-items:start}
 .lane{background:var(--paper-deep);border-radius:10px;padding:12px;min-height:200px}
 .lane-head{display:flex;align-items:baseline;gap:8px;padding:2px 4px 2px}
 .lane-head h2{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.03em}
@@ -109,7 +110,7 @@ a{color:inherit}
 .actions .msg.ok{color:var(--go)}.actions .msg.bad{color:var(--red-deep)}
 
 footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:12.5px}
-@media (max-width:760px){.bar .lock{display:none}.board{grid-template-columns:repeat(4,86vw);scroll-snap-type:x mandatory}.lane{scroll-snap-align:start}.stats{margin-left:0}.facts{grid-template-columns:1fr}}
+@media (max-width:760px){.bar .lock{display:none}.board{grid-auto-columns:86vw;scroll-snap-type:x mandatory}.lane{scroll-snap-align:start}.stats{margin-left:0}.facts{grid-template-columns:1fr}}
 .bar{background:#000!important}
 </style>
 </head>
@@ -131,6 +132,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
     <button class="btn red" type="submit" id="login-btn">Open my board</button>
     <div class="err" id="login-err" role="alert"></div>
+    <p class="switch">Not your company? <a href="/login">Enter a different code</a></p>
     <div class="secure-note"><span aria-hidden="true">&#128274;</span><span>Encrypted connection. This board is private to your company: it isn't listed on search engines, and it only opens with your password. You stay signed in on this device for 14 days.</span></div>
   </form>
 </main>

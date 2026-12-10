@@ -78,6 +78,7 @@ HEAD = """<!doctype html>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
 {nav}
+      <a class="btn btn-small btn-ghost nav-login" href="/login">Log in</a>
       <a class="btn btn-small" href="/fit-report">Free fit report</a>
     </nav>
   </div>
@@ -213,7 +214,7 @@ def main():
     urls = []
     for page in sorted((ROOT / "pages").glob("*.html")):
         fields, body = parse(page.read_text())
-        for js in ("demo.js", "start.js", "tenders.js"):
+        for js in ("demo.js", "start.js", "tenders.js", "login.js"):
             body = body.replace(f'/assets/{js}"', f'/assets/{js}?v={short_hash(assets / js)}"')
         path = "/" if page.stem == "index" else f"/{page.stem}"
         url = SITE + ("" if path == "/" else path)

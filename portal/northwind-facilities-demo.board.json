@@ -1,0 +1,211 @@
+{
+  "client": "Northwind Facilities Demo",
+  "updated": "2026-12-10",
+  "scanNote": "Demo board with made-up tenders. This is what a client sees: every match, every bid in progress and every result in one place.",
+  "lanes": [
+    {
+      "id": "scouted",
+      "title": "New matches",
+      "hint": "Tenders that fit you. Tell us: bid or pass."
+    },
+    {
+      "id": "to-submit",
+      "title": "In progress",
+      "hint": "Bids we're writing for you."
+    },
+    {
+      "id": "review",
+      "title": "Your review",
+      "hint": "Drafts waiting for your sign-off."
+    },
+    {
+      "id": "submitted",
+      "title": "Submitted",
+      "hint": "Sent to the buyer, waiting on results."
+    },
+    {
+      "id": "results",
+      "title": "Results",
+      "hint": "Wins and losses, with debriefs."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "lane": "scouted",
+      "title": "Janitorial services for 14 municipal facilities",
+      "buyer": "City in Ontario (example)",
+      "ref": "RFP-2026-118",
+      "closes": "2026-12-28T14:00:00-05:00",
+      "closesLabel": "Mon Dec 28, 2:00 pm ET",
+      "type": "RFP, scored",
+      "score": 84,
+      "summary": "Three-year janitorial contract across arenas, libraries and city hall.",
+      "brief": {
+        "buying": "Daily custodial cleaning, floor care and supplies for 14 sites.",
+        "fit": [
+          "Matches your multi-site municipal work",
+          "Within your service area"
+        ],
+        "watch": [
+          "Mandatory site meeting in week 1"
+        ],
+        "need": [
+          "Current WSIB clearance",
+          "Two municipal references"
+        ]
+      },
+      "url": "/tenders",
+      "top": true
+    },
+    {
+      "id": "c2",
+      "lane": "scouted",
+      "title": "HVAC preventive maintenance, school board",
+      "buyer": "School board in Ontario (example)",
+      "ref": "T-26-044",
+      "closes": "2027-01-04T14:00:00-05:00",
+      "closesLabel": "Mon Jan 4, 2:00 pm ET",
+      "type": "RFQ",
+      "score": 71,
+      "summary": "Two-year HVAC maintenance for 9 schools.",
+      "brief": {
+        "buying": "Quarterly preventive maintenance and on-call repairs.",
+        "fit": [
+          "You hold the required trade licences"
+        ],
+        "watch": [
+          "Price weighted at 60%"
+        ],
+        "need": [
+          "Hourly rates for after-hours calls"
+        ]
+      },
+      "url": "/tenders"
+    },
+    {
+      "id": "c3",
+      "lane": "scouted",
+      "title": "Snow clearing, regional transit stations",
+      "buyer": "Transit agency (example)",
+      "ref": "Q-2026-91",
+      "closes": "2026-12-18T14:00:00-05:00",
+      "closesLabel": "Fri Dec 18, 2:00 pm ET",
+      "type": "RFQ, lowest price",
+      "score": 58,
+      "summary": "Winter maintenance for 6 stations.",
+      "brief": {
+        "buying": "Plowing, salting and sidewalk clearing.",
+        "fit": [
+          "Close to your yard"
+        ],
+        "watch": [
+          "Lowest price wins",
+          "Equipment list required"
+        ],
+        "need": [
+          "Equipment list"
+        ]
+      },
+      "url": "/tenders"
+    },
+    {
+      "id": "c4",
+      "lane": "to-submit",
+      "title": "Facility condition assessments, 22 buildings",
+      "buyer": "Provincial agency (example)",
+      "ref": "PA-2026-310",
+      "closes": "2026-12-22T14:00:00-05:00",
+      "closesLabel": "Tue Dec 22, 2:00 pm ET",
+      "type": "RFP, scored",
+      "score": 77,
+      "summary": "Building condition reports for a provincial portfolio.",
+      "brief": {
+        "buying": "Site inspections and 10-year capital plans.",
+        "fit": [
+          "Your engineers have done similar work"
+        ],
+        "watch": [
+          "Tight page limit"
+        ],
+        "need": [
+          "Confirm lead engineer's availability"
+        ]
+      },
+      "url": "/tenders",
+      "status": "Draft 60% done"
+    },
+    {
+      "id": "c5",
+      "lane": "review",
+      "title": "Custodial services, community centres",
+      "buyer": "Town in Ontario (example)",
+      "ref": "RFP 26-07",
+      "closes": "2026-12-15T14:00:00-05:00",
+      "closesLabel": "Tue Dec 15, 2:00 pm ET",
+      "type": "RFP, scored",
+      "score": 80,
+      "summary": "Two community centres, 3-year term.",
+      "brief": {
+        "buying": "Custodial services and event set-up.",
+        "fit": [
+          "Strong local references"
+        ],
+        "watch": [
+          "Due in 6 days"
+        ],
+        "need": [
+          "Sign the pricing form",
+          "Approve the final draft"
+        ]
+      },
+      "url": "/tenders",
+      "status": "Ready for your review"
+    },
+    {
+      "id": "c6",
+      "lane": "submitted",
+      "title": "Window cleaning, hospital campus",
+      "buyer": "Hospital (example)",
+      "ref": "H-2026-15",
+      "closes": "2026-12-05T14:00:00-05:00",
+      "closesLabel": "Sat Dec 5, 2:00 pm ET",
+      "type": "RFQ",
+      "score": 74,
+      "summary": "Exterior and interior window cleaning, 2 years.",
+      "brief": {
+        "buying": "Twice-yearly cleaning of 4 buildings.",
+        "fit": [
+          "Rope-access crew on staff"
+        ],
+        "watch": [
+          "Results expected in 3 weeks"
+        ],
+        "need": []
+      },
+      "url": "/tenders"
+    },
+    {
+      "id": "c7",
+      "lane": "results",
+      "title": "Grounds maintenance, 3 parks",
+      "buyer": "Town in Ontario (example)",
+      "ref": "RFP 25-88",
+      "closes": "2026-11-09T14:00:00-05:00",
+      "closesLabel": "Mon Nov 9, 2:00 pm ET",
+      "type": "RFP, scored",
+      "score": 82,
+      "summary": "Won: 3-year grounds contract.",
+      "brief": {
+        "buying": "Mowing, trimming and litter pickup.",
+        "fit": [
+          "Scored first on technical"
+        ],
+        "watch": [],
+        "need": []
+      },
+      "url": "/tenders",
+      "status": "Won"
+    }
+  ]
+}

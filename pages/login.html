@@ -1,0 +1,21 @@
+---
+title: Client Log In | xBids
+description: Log in to your private xBids bid board with your 8-digit company code.
+noindex: yes
+---
+<section class="section login-section grid-paper">
+  <div class="wrap">
+    <form class="login-box" id="code-form" novalidate>
+      <p class="eyebrow">Client log in</p>
+      <h1>Open your bid board.</h1>
+      <p class="lede">Enter the 8-digit company code from your welcome email. You'll then sign in with your password.</p>
+      <label for="company-code">Company code</label>
+      <input id="company-code" name="code" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1234 5678" required autofocus>
+      <button class="btn" type="submit" id="code-btn">Continue <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="login-err" id="code-err" role="alert"></p>
+      <p class="form-small">Lost your code? Email <a href="mailto:bids@247labs.com">bids@247labs.com</a>. Not a client yet? <a href="/fit-report">Get a free fit report</a>.</p>
+      <p class="login-demo">Want a look first? Try the demo board: code <strong>1020 3040</strong>, password <strong>demo</strong>.</p>
+    </form>
+  </div>
+</section>
+<script src="/assets/login.js" defer></script>

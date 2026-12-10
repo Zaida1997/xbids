@@ -47,3 +47,17 @@ X-style theme: white and black, #1d9bf0 accent (red #f4212e kept for "skip"), In
 Only facts from the public feeds are shown, never a portal's own description text. Page layout comes from `pages/tender-shell.html` (built by `build.py`, not served on its own).
 
 After launch, add the site to Google Search Console and submit `/sitemap.xml`. Set `SITE` in `build.py` to the real domain first.
+
+## Client log in and bid boards
+
+The **Log in** button opens `/login`. A client enters their 8-digit company code, is sent to their own board at `/portal/<slug>`, and signs in there with their password (sessions last 14 days). Wrong codes and passwords are rate-limited.
+
+Add a client:
+
+```bash
+node scripts/new-portal.mjs "Company Name"
+```
+
+It prints the company code and a generated password to send the client, and writes `portal/<slug>.auth.json` and `portal/<slug>.board.json`. Put cards on the board by editing the board file (lanes: New matches, In progress, Your review, Submitted, Results), then restart the server. Client files are git-ignored. On Replit, run the script in the Shell, since those files never come from GitHub.
+
+Demo board: code `1020 3040`, password `demo` (made-up tenders, safe to show).

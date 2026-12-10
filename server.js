@@ -9,7 +9,7 @@
 //   FORM_WEBHOOK_URL      where each fit report request and prospect intake is forwarded; without it the form falls back to email
 
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, gzipSync, constants as zlib } from "node:zlib";
@@ -20,7 +20,7 @@ import { renderIndex, renderTenderPath, renderGone, renderSitemap } from "./seo.
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const PAGES = new Set(["demo", "tenders", "pricing", "how-it-works", "fit-report", "about", "faq", "terms", "privacy", "rfp-writing-services-ontario", "government-proposal-writer-canada", "canadabuys-tenders", "municipal-tenders"]);
+const PAGES = new Set(["login", "demo", "tenders", "pricing", "how-it-works", "fit-report", "about", "faq", "terms", "privacy", "rfp-writing-services-ontario", "government-proposal-writer-canada", "canadabuys-tenders", "municipal-tenders"]);
 const ROOT_FILES = new Set(["robots.txt", "sitemap.xml"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -193,7 +193,9 @@ async function handleIntake(req, res) {
 }
 
 // Client portals: /portal/<slug> is a password-protected bid board.
-// portal/<slug>.auth.json holds {hash: "scrypt$<salt hex>$<key hex>"}; portal/<slug>.board.json holds the board.
+// portal/<slug>.auth.json holds {code: "12345678", hash: "scrypt$<salt hex>$<key hex>"}; portal/<slug>.board.json holds the board.
+// /login takes the 8-digit company code and returns that client's portal address; the password is still asked there.
+// Create a client with: node scripts/new-portal.mjs "Company Name"
 // Neither file is reachable through resolve(), so the board only leaves the server through the authed API.
 const SLUG = /^[a-z0-9-]{3,40}$/;
 const SESSION_DAYS = 14;
@@ -292,6 +294,30 @@ async function handlePortal(req, res, url) {
   json(200, { ok: true });
 }
 
+// POST /api/portal-code {code}: 8-digit company code -> {portal: "/portal/<slug>"}
+const codeFailures = new Map(); // ip -> {count, until}
+async function handlePortalCode(req, res) {
+  const json = (status, body) => res.writeHead(status, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify(body));
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
+  const f = codeFailures.get(ip);
+  if (f && f.count >= 10 && f.until > Date.now()) return json(429, { ok: false, error: "Too many attempts. Try again in 15 minutes." });
+  let code = "";
+  try { code = String(JSON.parse((await readBody(req, 1_000)) || "{}").code || ""); } catch {}
+  if (!/^\d{8}$/.test(code)) return json(400, { ok: false, error: "Company codes are 8 digits." });
+  const files = (await readdir(join(ROOT, "portal")).catch(() => [])).filter((n) => n.endsWith(".auth.json"));
+  for (const name of files) {
+    const auth = JSON.parse(await readFile(join(ROOT, "portal", name), "utf8").catch(() => "{}"));
+    const given = Buffer.from(code), stored = Buffer.from(String(auth.code || ""));
+    if (stored.length === given.length && timingSafeEqual(stored, given)) {
+      codeFailures.delete(ip);
+      return json(200, { ok: true, portal: `/portal/${name.slice(0, -".auth.json".length)}` });
+    }
+  }
+  const next = f && f.until > Date.now() ? f.count + 1 : 1;
+  codeFailures.set(ip, { count: next, until: Date.now() + 15 * 60_000 });
+  return json(404, { ok: false, error: "We don't recognise that code. Check your welcome email, or email bids@247labs.com." });
+}
+
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
@@ -301,6 +327,11 @@ createServer(async (req, res) => {
     if (url.pathname === "/api/fit-report") {
       if (req.method !== "POST") { res.writeHead(405, { Allow: "POST" }).end(); return; }
       await handleFitReport(req, res);
+      return;
+    }
+    if (url.pathname === "/api/portal-code") {
+      if (req.method !== "POST") { res.writeHead(405, { Allow: "POST" }).end(); return; }
+      await handlePortalCode(req, res);
       return;
     }
     if (url.pathname === "/api/intake") {
