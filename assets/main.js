@@ -348,3 +348,77 @@ if (form) {
     }, 3600), 600 + n * 450);
   });
 })();
+
+// ---------- Bid race: the bid moves along the team as you scroll ----------
+(() => {
+  const race = document.getElementById("bid-race");
+  if (!race) return;
+  const track = race.querySelector(".race-track");
+  const steps = [...track.children];
+  const caption = race.querySelector(".race-caption");
+  const lines = [
+    "Scout spots a matching tender before your coffee.",
+    "Quinn scores it 82 out of 100: worth bidding.",
+    "Zaid reads Quinn's call and says go.",
+    "Rhea maps every mandatory requirement. No gaps.",
+    "Wren drafts every section from your real projects.",
+    "Iris checks every claim against your evidence.",
+    "You read it and approve. We press submit.",
+  ];
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    steps.forEach((s) => s.classList.add("on"));
+    race.classList.add("done");
+    caption.textContent = "Found, scored, approved, written, checked and submitted.";
+    return;
+  }
+  let last = -2;
+  const update = () => {
+    const r = race.getBoundingClientRect();
+    const vh = innerHeight;
+    const prog = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (vh * 0.8 + r.height * 0.15)));
+    const idx = Math.min(steps.length - 1, Math.floor(prog * (steps.length + 0.6)) - 0);
+    const at = prog <= 0.02 ? -1 : idx;
+    if (at === last) return;
+    last = at;
+    steps.forEach((s, i) => { s.classList.toggle("on", i <= at); s.classList.toggle("now", i === at); });
+    track.style.setProperty("--p", at < 0 ? 0 : at / (steps.length - 1));
+    race.classList.toggle("done", at === steps.length - 1);
+    caption.textContent = at < 0 ? "Scroll down and follow the bid." : lines[at];
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
+
+// ---------- What's it worth calculator ----------
+(() => {
+  const box = document.getElementById("worth");
+  if (!box) return;
+  const $ = (id) => document.getElementById(id);
+  const bids = $("w-bids"), size = $("w-size"), rate = $("w-rate");
+  const rates = [[1, 10], [1, 7], [1, 5], [1, 4], [1, 3]];
+  const money = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : "$" + Math.round(v / 1e3) + "K";
+  const valueOf = (s) => { const lo = Math.log(25e3), hi = Math.log(5e6); const v = Math.exp(lo + (hi - lo) * s / 100); const step = v < 1e5 ? 5e3 : v < 1e6 ? 25e3 : 1e5; return Math.round(v / step) * step; };
+  const plan = (n) => n <= 5 ? ["Starter", 3500] : n <= 10 ? ["Growth", 6500] : n <= 20 ? ["Scale", 11000] : ["Custom", n * 550];
+  const big = $("w-months");
+  const run = () => {
+    const n = +bids.value, v = valueOf(+size.value), [a, b] = rates[+rate.value];
+    const [name, monthly] = plan(n);
+    const yearBids = n * 12, wins = yearBids * a / b, won = wins * v;
+    const cost = monthly * 12 + wins * Math.min(v * 0.01, 25000);
+    $("w-bids-out").textContent = n;
+    $("w-size-out").textContent = money(v);
+    $("w-rate-out").textContent = `${a} in ${b}`;
+    $("w-plan").textContent = name;
+    const ratio = won / cost;
+    big.textContent = "$" + (ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1).replace(/\.0$/, ""));
+    $("w-year-bids").textContent = yearBids;
+    $("w-wins").textContent = "~" + (wins < 10 ? wins.toFixed(1).replace(/\.0$/, "") : Math.round(wins));
+    $("w-won").textContent = money(won);
+    $("w-cost").textContent = money(cost);
+    [bids, size, rate].forEach((el) => { const pct = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty("--fill", `calc(${pct}% + ${(0.5 - pct / 100) * 26}px)`); });
+    big.classList.add("bump"); clearTimeout(run.t); run.t = setTimeout(() => big.classList.remove("bump"), 180);
+  };
+  [bids, size, rate].forEach((el) => el.addEventListener("input", run));
+  run();
+})();

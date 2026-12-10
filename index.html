@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/assets/styles.min.css?v=a621851ef7">
+<link rel="stylesheet" href="/assets/styles.min.css?v=87b1396a49">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"xBids","legalName":"247 Labs Inc.","url":"https://xbids.247labs.com","logo":"https://xbids.247labs.com/assets/logo.png","image":"https://xbids.247labs.com/assets/og.png","email":"bids@247labs.com","description":"Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and submission.","address":{"@type":"PostalAddress","addressLocality":"Toronto","addressRegion":"ON","addressCountry":"CA"},"areaServed":[{"@type":"Country","name":"Canada"},{"@type":"Country","name":"United States"}],"priceRange":"$1,000–$11,000 per month"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do you guarantee wins?","acceptedAnswer":{"@type":"Answer","text":"No one honest can. We report your shortlist rate, win rate and hours saved every month, so you can judge whether it's working."}},{"@type":"Question","name":"Is it written by AI?","acceptedAnswer":{"@type":"Answer","text":"AI helps us draft quickly, but every bid is built from your own case studies, team and references, reviewed by a person, and approved by you claim by claim."}},{"@type":"Question","name":"Who submits the bid?","acceptedAnswer":{"@type":"Answer","text":"We do. We share the finished proposal, you review and approve it, and we submit it through the buyer's portal or by email, then send you the confirmation."}},{"@type":"Question","name":"What do you need from us to start?","acceptedAnswer":{"@type":"Answer","text":"A one-hour intake call, plus past proposals, team CVs, insurance certificates and references. We turn that into your bid knowledge base in the first week."}}]}</script>
@@ -165,6 +165,30 @@
       <a class="btn btn-red" href="/fit-report">Put them on your next tender <span class="arrow" aria-hidden="true">→</span></a>
       <a class="crew-more" href="/team">How the team works together →</a>
     </div>
+  </div>
+</section>
+
+<section class="race" id="bid-race" aria-labelledby="race-title">
+  <div class="wrap">
+    <div class="race-head reveal">
+      <p class="eyebrow">Watch a bid get made</p>
+      <h2 id="race-title">From tender to submitted. Scroll to watch.</h2>
+    </div>
+    <div class="race-card" aria-hidden="true">
+      <span class="race-doc">RFP</span>
+      <div><b>Sample tender · Website redesign and hosting</b><small>Municipal buyer · 64-page RFP · closes in 18 days</small></div>
+    </div>
+    <ol class="race-track" style="--p:0">
+      <li style="--h:205"><span class="agent-face">S<i>AI</i></span><b>Scout</b><span class="race-out">Found it at 6:02 am</span></li>
+      <li style="--h:160"><span class="agent-face">Q<i>AI</i></span><b>Quinn</b><span class="race-out">Fit 82 · <em>BID</em></span></li>
+      <li class="race-human"><img src="/assets/team/zaid-asmal.jpg" alt="" width="52" height="52" loading="lazy"><b>Zaid</b><span class="race-out">Says go</span></li>
+      <li style="--h:28"><span class="agent-face">R<i>AI</i></span><b>Rhea</b><span class="race-out">31 of 31 musts mapped</span></li>
+      <li style="--h:265"><span class="agent-face">W<i>AI</i></span><b>Wren</b><span class="race-out">Every section drafted</span></li>
+      <li style="--h:340"><span class="agent-face">I<i>AI</i></span><b>Iris</b><span class="race-out">Every claim sourced</span></li>
+      <li class="race-you"><span class="race-you-face">You</span><b>You</b><span class="race-out">Approved</span></li>
+    </ol>
+    <div class="race-stamp" aria-hidden="true">SUBMITTED</div>
+    <p class="race-caption" aria-live="polite">Scroll down and follow the bid.</p>
   </div>
 </section>
 
@@ -330,6 +354,46 @@
       <li><span class="t-dot" aria-hidden="true"></span><span class="t-when">Day 14</span><h3>First proposal in your inbox</h3><p>A complete response with every form filled. You review it, then we submit it for you.</p><span class="t-who">You review · we submit</span></li>
       <li><span class="t-dot" aria-hidden="true"></span><span class="t-when">Every week</span><h3>The rhythm</h3><p>New shortlist each Monday, bids written on your go, addenda and deadlines tracked.</p><span class="t-who">Ongoing</span></li>
     </ol>
+  </div>
+</section>
+
+<section class="section worth" id="worth" aria-labelledby="worth-title">
+  <div class="wrap">
+    <div class="section-head split reveal">
+      <div>
+        <p class="eyebrow">What's it worth to you?</p>
+        <h2 id="worth-title">See what a bid team is worth to you.</h2>
+      </div>
+      <p class="lede">Move the sliders to match your business. The math uses your numbers, not ours.</p>
+    </div>
+    <div class="worth-box reveal">
+      <div class="worth-inputs">
+        <div class="worth-field">
+          <div class="finder-label"><label for="w-bids">Bids a month</label><output id="w-bids-out">4</output></div>
+          <input class="range" type="range" id="w-bids" min="1" max="20" value="4">
+        </div>
+        <div class="worth-field">
+          <div class="finder-label"><label for="w-size">Typical contract value</label><output id="w-size-out">$250K</output></div>
+          <input class="range" type="range" id="w-size" min="0" max="100" value="55">
+        </div>
+        <div class="worth-field">
+          <div class="finder-label"><label for="w-rate">Bids you expect to win</label><output id="w-rate-out">1 in 5</output></div>
+          <input class="range" type="range" id="w-rate" min="0" max="4" value="2" step="1">
+        </div>
+      </div>
+      <div class="worth-out" aria-live="polite">
+        <p class="worth-big"><span id="w-months">$57</span></p>
+        <p class="worth-sub">in contracts won for every $1 you spend on xBids, on the <b id="w-plan">Starter</b> plan.</p>
+        <dl class="worth-stats">
+          <div><dt id="w-year-bids">48</dt><dd>bids a year</dd></div>
+          <div><dt id="w-wins">~10</dt><dd>likely wins</dd></div>
+          <div><dt id="w-won">$2.4M</dt><dd>in contracts won</dd></div>
+          <div><dt id="w-cost">$42K</dt><dd>xBids for the year</dd></div>
+        </dl>
+        <a class="btn btn-red" href="/fit-report">See which tenders fit you <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="worth-note">An illustration using your inputs, not a promise of results. Yearly cost includes the plan and the 1% win fee (capped at $25K a win).</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -511,6 +575,6 @@
     <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses and, on request, submits them on behalf of its clients. Each client reviews and approves its own bids.</p>
   </div>
 </footer>
-<script src="/assets/main.js?v=9ebb00f245" defer></script>
+<script src="/assets/main.js?v=c63ea0f950" defer></script>
 </body>
 </html>
