@@ -1,22 +1,21 @@
 // Node server for any Node 18+ host. No dependencies.
 // Serves the built pages and assets with compression and caching, redirects old
-// .html addresses to clean URLs, and runs the same fit report handler as the
-// Cloudflare Pages Function in functions/api/fit-report.js.
+// .html addresses to clean URLs, and takes fit report requests (saved and forwarded).
 //
 // Environment (host environment variables):
 //   PORT                  set by the host
-//   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret; without it the form falls back to email
-//   FORM_WEBHOOK_URL      where each fit report request and prospect intake is forwarded; without it the form falls back to email
+//   FORM_WEBHOOK_URL      where each fit report request and prospect intake is forwarded (GoHighLevel, Zapier, Make).
+//                         Fit report requests are also saved to leads/fit-reports.jsonl either way.
+//   SITE_URL              the live address, e.g. https://xbids.ca; replaces the placeholder domain in pages and the sitemap
 
 import { createServer } from "node:http";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, gzipSync, constants as zlib } from "node:zlib";
 import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { onRequestPost } from "./functions/api/fit-report.js";
 import { startTenders, tendersJson } from "./tenders.js";
-import { renderIndex, renderTenderPath, renderGone, renderSitemap } from "./seo.js";
+import { fixSite, renderIndex, renderTenderPath, renderGone, renderSitemap } from "./seo.js";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -72,7 +71,8 @@ function resolve(pathname) {
 async function load(file, encoding) {
   const key = `${file}|${encoding}`;
   if (cache.has(key)) return cache.get(key);
-  const raw = await readFile(join(ROOT, file));
+  let raw = await readFile(join(ROOT, file));
+  if ([".html", ".xml", ".txt"].includes(extname(file))) raw = Buffer.from(fixSite(raw.toString("utf8")));
   let body = raw;
   if (encoding === "br") body = brotliCompressSync(raw, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } });
   else if (encoding === "gzip") body = gzipSync(raw, { level: 9 });
@@ -98,23 +98,45 @@ async function serveFile(req, res, file, query) {
   res.end(req.method === "HEAD" ? undefined : body);
 }
 
+// /api/fit-report: every request is saved to leads/fit-reports.jsonl and logged, then forwarded to
+// FORM_WEBHOOK_URL when it is set (GoHighLevel, Zapier, Make). A hidden field and a per-address limit stop bots.
+const leadLimits = new Map(); // ip -> {count, until}
 async function handleFitReport(req, res) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > 50_000) { res.writeHead(413).end(); return; }
-    chunks.push(chunk);
-  }
+  const reply = (status, body) => res.writeHead(status, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify(body));
+  const raw = await readBody(req, 50_000);
+  if (raw === null) return reply(413, { ok: false });
+  let data;
+  try { data = JSON.parse(raw); } catch { return reply(400, { ok: false, error: "Invalid request" }); }
+  if (String(data.company_url_2 || "").trim()) return reply(200, { ok: true }); // bot
   const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
-  const request = new Request("http://localhost/api/fit-report", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
-    body: Buffer.concat(chunks),
-  });
-  const response = await onRequestPost({ request, env: process.env });
-  res.writeHead(response.status, { "Content-Type": "application/json", ...SECURITY_HEADERS });
-  res.end(await response.text());
+  const seen = leadLimits.get(ip);
+  const fresh = seen && seen.until > Date.now() ? seen : { count: 0, until: Date.now() + 3_600_000 };
+  if (fresh.count >= 5) return reply(429, { ok: false, error: "Too many requests. Try again in an hour." });
+  leadLimits.set(ip, { ...fresh, count: fresh.count + 1 });
+  const fields = ["name", "email", "company", "website", "industry", "regions", "services", "contract_size", "bid_before", "tender"];
+  const lead = Object.fromEntries(fields.map((k) => [k, String(data[k] || "").slice(0, 3000).trim()]));
+  const missing = ["name", "email", "company", "industry"].filter((k) => !lead[k]);
+  if (missing.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return reply(400, { ok: false, error: "Please fill in your name, work email, company and industry." });
+  lead.source = "xBids fit report";
+  lead.received_at = new Date().toISOString();
+  console.log("fit-report", JSON.stringify(lead));
+  let saved = false, forwarded = false;
+  try {
+    await mkdir(join(ROOT, "leads"), { recursive: true });
+    await appendFile(join(ROOT, "leads", "fit-reports.jsonl"), JSON.stringify(lead) + "\n");
+    saved = true;
+  } catch (err) { console.error("lead save failed", err.message); }
+  if (process.env.FORM_WEBHOOK_URL) {
+    const r = await fetch(process.env.FORM_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: `Fit report request: ${lead.company}`, _replyto: lead.email, ...lead }),
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => null);
+    forwarded = Boolean(r?.ok);
+    if (!forwarded) console.error("lead webhook failed", r?.status);
+  }
+  return saved || forwarded ? reply(200, { ok: true }) : reply(502, { ok: false });
 }
 
 // /api/tenders: the merged live feed, compressed once per refresh

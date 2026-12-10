@@ -82,7 +82,7 @@ if (desk && feed && !reduceMotion) {
     bid: document.querySelector("#c-bid"),
     skip: document.querySelector("#c-skip"),
   };
-  const counts = { scan: 8512, bid: 0, skip: 0 };
+  const counts = { scan: 1512, bid: 0, skip: 0 };
   const MAX_ROWS = 4;
   let next = 0;
   let timer = null;

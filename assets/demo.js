@@ -108,7 +108,7 @@
     "Reading the GenPack case study",
     "Building GenPack's service profile",
     "Scanning CanadaBuys, MERX, bids&tenders, Bonfire and BidNet",
-    "Scoring 8,512 open tenders against the profile",
+    "Scoring 1,512 open tenders against the profile",
     "Moving 10 matches through the bid stages",
   ];
 
@@ -193,7 +193,7 @@
     const stats = $("#demo-stats");
     stats.hidden = false;
     stats.replaceChildren(
-      ...[["8,512", "tenders scanned"], ["10", "matched to GenPack"], ["4", "in progress"], ["2", "submitted"], ["1", "won"]]
+      ...[["1,512", "tenders scanned"], ["10", "matched to GenPack"], ["4", "in progress"], ["2", "submitted"], ["1", "won"]]
         .map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
 
     const board = $("#demo-board");

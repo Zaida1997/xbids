@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/assets/styles.min.css?v=4fa95b214e">
+<link rel="stylesheet" href="/assets/styles.min.css?v=f600ff03cd">
 <script>document.documentElement.classList.add("js")</script>
 
 </head>
@@ -46,8 +46,7 @@
       <a href="/pricing">Pricing</a>
       <a href="/about">About</a>
       <a href="/faq">FAQ</a>
-      <a href="/your-portal">Your portal</a>
-      <a href="/demo">Demo</a>
+      <a href="/your-portal">See it work</a>
       <a class="btn btn-small btn-ghost nav-login" href="/login">Log in</a>
       <a class="btn btn-small" href="/fit-report">Free fit report</a>
     </nav>
@@ -61,7 +60,7 @@
       <h1>See which open tenders fit you.</h1>
       <p class="lede" style="margin-top:18px">Tell us what you do. Within 2 business days you get a short report of open public tenders that match, scored and explained.</p>
       <ul class="checklist">
-        <li>Up to 5 open tenders matched to you, out of 8,500+ we track daily</li>
+        <li>Up to 5 open tenders matched to you, out of 1,500+ we track daily</li>
         <li>A fit score and a go or skip call for each</li>
         <li>The mandatory requirements and closing date for each</li>
         <li>No obligation and no sales sequence if you're not interested</li>
@@ -117,15 +116,14 @@
           </div>
         </fieldset>
       </div>
-      <!-- Cloudflare Turnstile widget "xBids fit report form" (hostname xbids.247labs.com). The secret key is set as the TURNSTILE_SECRET_KEY environment variable. -->
-      <div class="captcha cf-turnstile" data-sitekey="0x4AAAAAAFpAD1Y__AHofPv2" data-theme="light" data-size="flexible" data-callback="onCaptchaPass" data-expired-callback="onCaptchaExpire"></div>
+      <!-- Bots fill this hidden field; people never see it -->
+      <div class="hp" aria-hidden="true"><label for="company_url_2">Leave this empty</label><input id="company_url_2" name="company_url_2" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Get my free fit report</button>
       <p class="form-status" role="status" aria-live="polite"></p>
       <p class="form-small">We use these details only to prepare your report and reply to you. See the <a href="/privacy">privacy notice</a>.</p>
     </form>
   </div>
 </section>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -175,6 +173,6 @@
     <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses and, on request, submits them on behalf of its clients. Each client reviews and approves its own bids.</p>
   </div>
 </footer>
-<script src="/assets/main.js?v=295bf148f6" defer></script>
+<script src="/assets/main.js?v=75fb7f6ebb" defer></script>
 </body>
 </html>

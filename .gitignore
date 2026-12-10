@@ -5,3 +5,4 @@ node_modules/
 intake/*.json
 portal/*.json
 !portal/northwind-facilities-demo.*
+leads/

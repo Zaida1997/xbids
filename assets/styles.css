@@ -953,3 +953,17 @@ h3 { letter-spacing: -0.01em; }
 .team-faces span { font-size: 0.82rem; color: var(--ink-soft); }
 @media (max-width: 900px) { .team-grid { grid-template-columns: 1fr; max-width: 560px; } .team-strip-inner { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .team-faces { grid-template-columns: 1fr 1fr; } }
+
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.company-logo { display: inline-block; margin: 6px 0 14px; }
+.company-logo img { width: 150px; height: auto; display: block; }
+
+/* ---------- Proof band (home) ---------- */
+.proof-band { background: #fff; border-top: 1px solid var(--paper-deep); border-bottom: 1px solid var(--paper-deep); padding: 26px 0 22px; }
+.proof-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; }
+.proof-stats div { border-left: 3px solid var(--red); padding-left: 14px; }
+.proof-stats dt { font-weight: 800; font-size: clamp(1.15rem, 2vw, 1.5rem); letter-spacing: -0.02em; }
+.proof-stats dd { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+.proof-clients { margin: 18px 0 0; font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.proof-clients span { font-weight: 500; color: var(--ink-soft); margin-right: 6px; }
+@media (max-width: 800px) { .proof-stats { grid-template-columns: 1fr 1fr; } }

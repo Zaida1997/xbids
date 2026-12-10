@@ -29,8 +29,7 @@ NAV = [
     ("pricing", "Pricing", "/pricing"),
     ("about", "About", "/about"),
     ("faq", "FAQ", "/faq"),
-    ("your-portal", "Your portal", "/your-portal"),
-    ("demo", "Demo", "/demo"),
+    ("your-portal", "See it work", "/your-portal"),
 ]
 
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"

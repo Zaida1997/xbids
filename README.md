@@ -61,3 +61,9 @@ node scripts/new-portal.mjs "Company Name"
 It prints the company code and a generated password to send the client, and writes `portal/<slug>.auth.json` and `portal/<slug>.board.json`. Put cards on the board by editing the board file (lanes: New matches, In progress, Your review, Submitted, Results), then restart the server. Client files are git-ignored. On Replit, run the script in the Shell, since those files never come from GitHub.
 
 Demo board: code `1020 3040`, password `demo` (made-up tenders, safe to show).
+
+## Going live checklist
+
+- **SITE_URL**: set it in the host's secrets to the live address (for example `https://xbids.ca`). Every canonical link, the sitemap and robots.txt switch to it automatically.
+- **FORM_WEBHOOK_URL**: set it to a GoHighLevel inbound webhook (or Zapier or Make) so fit report requests land as leads. Requests are also saved to `leads/fit-reports.jsonl` and printed in the server log, so none are lost before it's set. On hosts that wipe files on redeploy, the webhook is the only lasting copy.
+- After launch, add the site to Google Search Console and submit `/sitemap.xml`.

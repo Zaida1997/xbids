@@ -11,6 +11,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openTenders, PROVINCES, STATES } from "./tenders.js";
 
+// build.py writes a placeholder domain; SITE_URL (e.g. https://xbids.ca) swaps in the live one at serve time
+const PLACEHOLDER = "https://xbids.247labs.com";
+export const fixSite = (text) => {
+  const live = (process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  return /^https?:\/\/[^/\s]+$/.test(live) ? text.split(PLACEHOLDER).join(live) : text;
+};
+
 const LANDING_MIN = 3; // fewer open tenders than this and a landing page stays out of the sitemap
 const INDEX_LIMIT = 60;
 const LIST_LIMIT = 200;
@@ -99,7 +106,7 @@ const crumbHtml = (items) => `<nav class="seo-crumbs" aria-label="Breadcrumb">${
 let shellCache = null;
 async function shell(root) {
   if (!shellCache) {
-    const html = await readFile(join(root, "tender-shell.html"), "utf8");
+    const html = fixSite(await readFile(join(root, "tender-shell.html"), "utf8"));
     const origin = (html.match(/rel="canonical" href="(https?:\/\/[^/"]+)/) || [])[1] || "";
     shellCache = { html, origin };
   }
@@ -123,7 +130,7 @@ const trimTitle = (s, max) => (s.length <= max ? s : s.slice(0, max - 1).replace
 // ---------- /tenders ----------
 export async function renderIndex(root) {
   const { tenders, updatedAt } = await openTenders();
-  let html = await readFile(join(root, "tenders.html"), "utf8");
+  let html = fixSite(await readFile(join(root, "tenders.html"), "utf8"));
   if (!tenders.length) return html;
   const week = tenders.filter((t) => Date.parse(t.closes) - Date.now() <= 7 * DAY).length;
   const mins = updatedAt ? Math.max(1, Math.round((Date.now() - Date.parse(updatedAt)) / 60000)) : null;
@@ -257,7 +264,7 @@ export async function renderGone(root, pathname) {
 
 // ---------- /sitemap.xml ----------
 export async function renderSitemap(root) {
-  const base = await readFile(join(root, "sitemap.xml"), "utf8");
+  const base = fixSite(await readFile(join(root, "sitemap.xml"), "utf8"));
   const { tenders } = await openTenders();
   const { origin } = await shell(root);
   const today = new Date().toISOString().slice(0, 10);
