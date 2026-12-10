@@ -93,6 +93,25 @@ a{color:inherit}
 .stat.big b{color:var(--red-deep)}.stat.win b{color:var(--go)}
 .live-tag{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--go);background:var(--go-tint);padding:3px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:5px}
 .live-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--go)}
+.zchat{position:fixed;right:20px;bottom:20px;z-index:9;width:min(360px,calc(100vw - 24px));background:var(--sheet);border-radius:16px;box-shadow:0 24px 60px -20px rgba(15,20,25,.55),0 0 0 1px rgba(15,20,25,.06);overflow:hidden;animation:zin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes zin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.zchat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ink);color:#fff}
+.zchat-head img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--red)}
+.zchat-head b{display:block;font-size:14px}.zchat-head small{font-size:11.5px;color:#8b98a5}
+.zchat-x{margin-left:auto;border:0;background:transparent;color:#8b98a5;font-size:22px;line-height:1;padding:4px 6px}.zchat-x:hover{color:#fff}
+.zchat-body{padding:14px;display:grid;gap:8px;max-height:min(60vh,420px);overflow-y:auto}
+.zchat-msgs{display:grid;gap:8px}
+.zchat-msgs p{margin:0;background:var(--paper-deep);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14px;line-height:1.45;animation:zin .25s ease}
+.zchat-msgs p.me{background:var(--red);color:#fff;border-radius:14px 14px 4px 14px;justify-self:end}
+.zchat-typing{display:inline-flex;gap:4px;background:var(--paper-deep);border-radius:14px;padding:11px 13px;justify-self:start}
+.zchat-typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-faint);animation:zdot 1s infinite}.zchat-typing i:nth-child(2){animation-delay:.15s}.zchat-typing i:nth-child(3){animation-delay:.3s}
+@keyframes zdot{50%{transform:translateY(-3px);opacity:.5}}
+.zchat-actions{display:flex;gap:8px;padding:0 14px 14px}.zchat-actions .btn{flex:1;padding:10px 12px;font-size:14px;text-decoration:none}
+.zchat-reply{display:grid;gap:8px}.zchat-reply textarea,.zchat-reply input{font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--rule);border-radius:10px;resize:vertical}
+.zchat-reply textarea:focus,.zchat-reply input:focus{outline:none;border-color:var(--red)}
+.zchat-hp{position:absolute;left:-9999px;width:1px;height:1px}
+.zchat-status{margin:0;font-size:12.5px;color:var(--ink-soft)}.zchat-status.bad{color:var(--red-deep)}
+@media (prefers-reduced-motion:reduce){.zchat,.zchat-msgs p{animation:none}.zchat-typing i{animation:none}}
 .preview-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px clamp(16px,3vw,32px) 0;padding:12px 16px;background:var(--red-tint);border:1px solid #bfe2fb;border-radius:10px;font-size:14px;color:var(--ink-2)}
 .preview-cta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.preview-cta small{font-size:12px;color:var(--ink-soft)}
 @media (max-width:760px){.preview-cta{align-items:stretch;width:100%}.preview-cta small{text-align:center}}
@@ -151,6 +170,29 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     <div class="secure-note"><span aria-hidden="true">&#128274;</span><span>Encrypted connection. This board is private to your company: it isn't listed on search engines, and it only opens with your password. You stay signed in on this device for 14 days.</span></div>
   </form>
 </main>
+
+<aside class="zchat" id="zchat" hidden aria-live="polite" aria-label="Message from Zaid">
+  <div class="zchat-head">
+    <img src="/assets/team/zaid-asmal.jpg" alt="" width="40" height="40">
+    <div><b>Zaid Asmal</b><small>Director of Bid Strategy, xBids</small></div>
+    <button class="zchat-x" id="zchat-x" type="button" aria-label="Close">&times;</button>
+  </div>
+  <div class="zchat-body">
+    <div class="zchat-typing" id="zchat-typing"><i></i><i></i><i></i></div>
+    <div class="zchat-msgs" id="zchat-msgs"></div>
+    <form class="zchat-reply" id="zchat-reply" hidden>
+      <textarea id="zchat-text" rows="3" maxlength="2000" placeholder="Write to Zaid" aria-label="Your message" required></textarea>
+      <input id="zchat-email" type="email" placeholder="Your work email, so Zaid can reply" aria-label="Your email" autocomplete="email" required>
+      <input class="zchat-hp" name="company_url_2" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn red" type="submit" id="zchat-send">Send to Zaid</button>
+      <p class="zchat-status" id="zchat-status" role="status"></p>
+    </form>
+  </div>
+  <div class="zchat-actions" id="zchat-actions" hidden>
+    <button class="btn ghost" type="button" id="zchat-r">Reply</button>
+    <a class="btn red" id="zchat-go" href="/fit-report">Start my real board</a>
+  </div>
+</aside>
 
 <main id="app" hidden>
   <div class="preview-bar" id="preview-bar" hidden>
@@ -294,6 +336,45 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     );
     $("#scrim").hidden = false; d.hidden = false; $(".close", d).focus();
   }
+  // Preview only: a short chat from Zaid 5 seconds in. Reply sends a message to the team; the other button starts the fit report.
+  function startChat(co, ind, liveCount) {
+    if (sessionStorage.getItem("xb_zchat_closed")) return;
+    const box = $("#zchat"), msgs = $("#zchat-msgs"), typing = $("#zchat-typing");
+    const say = (text, me) => { msgs.append(el("p", { class: me ? "me" : "", text })); };
+    const lines = [
+      `Hi, I'm Zaid. I run the bid desk here.`,
+      ind ? `Those ${liveCount || ""} ${ind.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders are real and open right now. Want me to check which ones ${co} could actually win?`.replace("  ", " ")
+          : `Want me to pull the real tenders that fit ${co} and tell you which ones are worth bidding?`,
+      `It's free. You get a short fit report by email in 2 business days.`,
+    ];
+    $("#zchat-go").href = `/fit-report?co=${encodeURIComponent(co)}${ind ? `&ind=${encodeURIComponent(ind)}` : ""}`;
+    setTimeout(() => {
+      box.hidden = false;
+      let i = 0;
+      const next = () => {
+        typing.hidden = false;
+        setTimeout(() => { typing.hidden = true; say(lines[i++]); if (i < lines.length) setTimeout(next, 500); else $("#zchat-actions").hidden = false; }, i === 0 ? 900 : 1300);
+      };
+      next();
+    }, 5000);
+    $("#zchat-x").addEventListener("click", () => { box.hidden = true; sessionStorage.setItem("xb_zchat_closed", "1"); });
+    $("#zchat-r").addEventListener("click", () => { $("#zchat-actions").hidden = true; $("#zchat-reply").hidden = false; $("#zchat-text").focus(); });
+    $("#zchat-reply").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = $("#zchat-status"), btn = $("#zchat-send");
+      const text = $("#zchat-text").value.trim(), email = $("#zchat-email").value.trim();
+      if (!text || !$("#zchat-email").checkValidity() || !email) { st.className = "zchat-status bad"; st.textContent = "Add a message and your work email."; return; }
+      btn.disabled = true; st.className = "zchat-status"; st.textContent = "Sending...";
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, email, company: co, industry: ind, company_url_2: $(".zchat-hp").value }) }).catch(() => null);
+      btn.disabled = false;
+      if (r && r.ok) {
+        $("#zchat-reply").hidden = true; say(text, true);
+        typing.hidden = false;
+        setTimeout(() => { typing.hidden = true; say(`Thanks, got it. I'll reply to ${email} within one business day.`); }, 1200);
+      } else { st.className = "zchat-status bad"; st.textContent = "Couldn't send. Please try again in a moment."; }
+    });
+  }
+
   function closeCard() { $("#scrim").hidden = true; $("#drawer").hidden = true; lastFocus?.focus(); }
   $("#scrim").addEventListener("click", closeCard);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeCard(); });
@@ -306,7 +387,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
     board = (await r.json()).board;
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; startChat(board.client, board.industry || "", board.cards.filter((c) => c.live).length); if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {

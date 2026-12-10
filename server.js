@@ -140,6 +140,42 @@ async function handleFitReport(req, res) {
   return saved || forwarded ? reply(200, { ok: true }) : reply(502, { ok: false });
 }
 
+// POST /api/chat {email, message, company, industry}: a reply to Zaid from the preview board chat
+async function handleChat(req, res) {
+  const reply = (status, body) => res.writeHead(status, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify(body));
+  const raw = await readBody(req, 10_000);
+  if (raw === null) return reply(413, { ok: false });
+  let data;
+  try { data = JSON.parse(raw); } catch { return reply(400, { ok: false }); }
+  if (String(data.company_url_2 || "").trim()) return reply(200, { ok: true }); // bot
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "";
+  const seen = leadLimits.get(ip);
+  const fresh = seen && seen.until > Date.now() ? seen : { count: 0, until: Date.now() + 3_600_000 };
+  if (fresh.count >= 5) return reply(429, { ok: false, error: "Too many messages. Try again in an hour." });
+  leadLimits.set(ip, { ...fresh, count: fresh.count + 1 });
+  const lead = Object.fromEntries(["email", "message", "company", "industry"].map((k) => [k, String(data[k] || "").slice(0, 3000).trim()]));
+  if (!lead.message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return reply(400, { ok: false, error: "Add your email and a message." });
+  lead.source = "xBids preview chat";
+  lead.received_at = new Date().toISOString();
+  console.log("chat", JSON.stringify(lead));
+  let saved = false, forwarded = false;
+  try {
+    await mkdir(join(ROOT, "leads"), { recursive: true });
+    await appendFile(join(ROOT, "leads", "chat.jsonl"), JSON.stringify(lead) + "\n");
+    saved = true;
+  } catch (err) { console.error("chat save failed", err.message); }
+  if (process.env.FORM_WEBHOOK_URL) {
+    const r = await fetch(process.env.FORM_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: `Chat reply to Zaid: ${lead.company || lead.email}`, _replyto: lead.email, ...lead }),
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => null);
+    forwarded = Boolean(r?.ok);
+  }
+  return saved || forwarded ? reply(200, { ok: true }) : reply(502, { ok: false });
+}
+
 // /api/tenders: the merged live feed, compressed once per refresh
 let tendersCache = { body: null, br: null, gzip: null };
 async function serveTenders(req, res) {
@@ -404,6 +440,11 @@ createServer(async (req, res) => {
 
     if (/^\/(api\/)?portal\//.test(url.pathname)) { await handlePortal(req, res, url); return; }
 
+    if (url.pathname === "/api/chat") {
+      if (req.method !== "POST") { res.writeHead(405, { Allow: "POST" }).end(); return; }
+      await handleChat(req, res);
+      return;
+    }
     if (url.pathname === "/api/fit-report") {
       if (req.method !== "POST") { res.writeHead(405, { Allow: "POST" }).end(); return; }
       await handleFitReport(req, res);
