@@ -1133,13 +1133,13 @@ h3 { letter-spacing: -0.01em; }
 .vault-eyebrow { display: inline-flex; align-items: center; gap: 8px; }
 .vault-eyebrow::before { display: none; }
 .vault-eyebrow svg { width: 16px; height: 16px; fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* The padlock is shut at rest. It clicks shut once as the section scrolls in, then never opens. */
 .vault-lock { position: relative; width: 120px; height: 140px; flex-shrink: 0; }
 .vault-shackle { position: absolute; left: 26px; top: 0; width: 68px; height: 74px; border: 12px solid var(--ink); border-bottom: 0; border-radius: 40px 40px 0 0; }
 .vault-body { position: absolute; left: 0; bottom: 0; width: 120px; height: 86px; border-radius: 20px; background: var(--red); display: grid; place-items: center; box-shadow: 0 2px 0 rgba(15,20,25,.14), 0 18px 30px -18px rgba(15,20,25,.55); }
 .vault-body svg { width: 42px; height: 42px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes shackle-shut { 0% { transform: translateY(-16px); } 70% { transform: translateY(2px); } 100% { transform: translateY(0); } }
-@media (prefers-reduced-motion: no-preference) { .js .vault-head.reveal.in .vault-shackle { animation: shackle-shut .5s .4s var(--ease) both; } }
+.vault-shackle { transform-origin: 82% 100%; animation: shackle 4s ease-in-out infinite; }
+@keyframes shackle { 0%, 55%, 100% { transform: translateY(0) rotate(0); } 65% { transform: translateY(-14px) rotate(0); } 75%, 85% { transform: translateY(-14px) rotate(-28deg); } 95% { transform: translateY(0) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .vault-shackle { animation: none; } }
 /* The one third-party fact gets the heaviest treatment */
 .vault-proof { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; background: var(--ink); color: #fff; border-radius: 20px; padding: 26px 28px; margin-bottom: 16px; }
 .vault-proof .vault-icon { width: 64px; height: 64px; border-radius: 18px; background: rgba(0,186,124,.16); margin: 0; }
