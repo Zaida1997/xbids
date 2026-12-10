@@ -1040,7 +1040,7 @@ h3 { letter-spacing: -0.01em; }
 .crew-agent { position: relative; display: flex; gap: 12px; align-items: center; background: #0f1419; border: 1px solid #2f3336; border-radius: 16px; padding: 12px 14px; transition: transform .25s var(--ease), border-color .25s; }
 .crew-agent::before { content: ""; position: absolute; left: -16px; top: 50%; width: 14px; border-top: 2px solid #2f3336; }
 .crew-agent:hover { transform: translateX(4px) rotate(-.6deg); border-color: hsl(var(--h) 80% 60%); }
-.crew-agent .agent-face { width: 44px; height: 44px; font-size: 1.1rem; animation: bob 3.2s ease-in-out infinite; animation-delay: var(--d); }
+.crew-agent .agent-face { width: 54px; height: 54px; font-size: 1.1rem; animation: bob 3.2s ease-in-out infinite; animation-delay: var(--d); }
 .crew-agent .agent-face i { border-color: #0f1419; background: #1d9bf0; }
 .crew-agent:hover .agent-face { animation: wiggle .5s ease-in-out; }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -1145,3 +1145,7 @@ h3 { letter-spacing: -0.01em; }
 @media (max-width: 900px) { .vault-grid { grid-template-columns: 1fr 1fr; } .vault-lock { display: none; } }
 @media (max-width: 600px) { .vault-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .vault-shackle { animation: none; } }
+
+/* AI teammate portraits */
+.agent-face img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; background: #e8f5fd; }
+.agent-face { color: transparent; }
