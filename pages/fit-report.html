@@ -6,14 +6,15 @@ description: Get a free list of open government RFPs and tenders that fit your c
   <div class="wrap form-shell">
     <div>
       <p class="eyebrow">Free fit report</p>
-      <h1>See which open tenders fit you.</h1>
-      <p class="lede" style="margin-top:18px">Tell us what you do. Within 2 business days you get a short report of open public tenders that match, scored and explained.</p>
+      <h1 id="fit-h1">See which open tenders fit you.</h1>
+      <p class="lede" id="fit-lede" style="margin-top:18px">Tell us what you do. Within 2 business days you get a short report of open public tenders that match, scored and explained.</p>
       <ul class="checklist">
         <li>Up to 5 open tenders matched to you, out of 1,500+ we track daily</li>
         <li>A fit score and a go or skip call for each</li>
         <li>The mandatory requirements and closing date for each</li>
         <li>No obligation and no sales sequence if you're not interested</li>
       </ul>
+      <p class="fit-talk">Rather talk first? <a href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a></p>
     </div>
 
     <form class="form" id="fit-form" novalidate>
@@ -71,6 +72,8 @@ description: Get a free list of open government RFPs and tenders that fit your c
           </div>
         </fieldset>
       </div>
+      <!-- The plan or offer picked on /pricing, set from ?plan= or ?offer= -->
+      <input type="hidden" name="interest" id="interest" value="">
       <!-- Bots fill this hidden field; people never see it -->
       <div class="hp" aria-hidden="true"><label for="company_url_2">Leave this empty</label><input id="company_url_2" name="company_url_2" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Get my free fit report</button>

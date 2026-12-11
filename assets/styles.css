@@ -1337,3 +1337,61 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 .crew-co { color: #D8B4FE; text-shadow: 0 0 18px rgba(216, 180, 254, .35); }
 .crew-desk, .crew-ind-q b, .worth-big span, .section-ink .step-no { color: #D8B4FE; }
 .crew-lead img { box-shadow: 0 0 0 3px #14173F, 0 0 0 5px #D8B4FE; }
+
+/* ---------- Home hero: company name first, then the softer paths ---------- */
+.hero .pt-co { margin: 30px 0 0; max-width: 540px; }
+.hero .pt-co label { color: #3A3A4A; font-family: var(--body); font-weight: 700; font-size: .78rem; letter-spacing: .06em; }
+.hero .pt-co input { font-size: 1.05rem; padding: 14px 16px; border-color: #CFC6DA; }
+.hero .pt-co .btn { white-space: nowrap; }
+.hero .pt-ind .crew-ind-q { color: var(--ink-soft); }
+.hero .pt-ind .crew-ind-q b { color: #78137C; }
+.hero .pt-ind .chip { background: #fff; border-color: var(--rule); color: var(--ink-soft); }
+.hero .pt-ind .chip:hover { border-color: var(--ink); color: var(--ink); }
+.hero .pt-ind .chip.on { background: #78137C; border-color: #78137C; color: #fff; }
+.hero-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 18px; }
+.hero-link { color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: underline; text-decoration-color: #C9B3D6; text-underline-offset: 3px; }
+.hero-link:hover { color: #78137C; text-decoration-color: #78137C; }
+@media (max-width: 520px) {
+  .hero .pt-co > div:first-of-type { flex-direction: column; }
+  .hero .pt-co input { flex: 0 0 auto; width: 100%; box-sizing: border-box; }
+  .hero .pt-co .btn { width: 100%; justify-content: center; }
+  .hero-alt { gap: 10px 18px; }
+  .hero-alt .btn { width: 100%; justify-content: center; }
+}
+
+/* Crew gate: step 2 appears right under the name box */
+.crew-gate .crew-gate-go { justify-self: center; margin: 10px 0 4px; }
+.crew-gate .crew-gate-go[hidden] { display: none; }
+
+/* Home pricing: short version, full lists live on /pricing */
+.tiers-more { margin: 18px 0 0; text-align: center; color: var(--ink-soft); font-size: .95rem; }
+.tiers-more a, .finder-detail a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tiers-more a:hover { color: #78137C; }
+
+/* Final call to action: fit report plus a call */
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; position: relative; }
+
+/* Security promises on phones: tight two-column grid, text kept */
+@media (max-width: 760px) {
+  .vault-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vault-card { padding: 14px 12px; }
+  .vault-card::after { top: 10px; right: 10px; width: 18px; height: 18px; font-size: .66rem; }
+  .vault-icon { width: 34px; height: 34px; margin-bottom: 10px; }
+  .vault-icon svg { width: 19px; height: 19px; }
+  .vault-card h3 { font-size: .95rem; line-height: 1.25; }
+  .vault-card p { font-size: .82rem; line-height: 1.45; }
+}
+
+/* Fit report: quiet booking option beside the form */
+.fit-talk { margin: 26px 0 0; color: #C9C6DA; }
+.fit-talk a, .form-status.ok a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.fit-talk a { color: #D8B4FE; }
+
+/* Demo: while the company box shows, the sample run is a small text link, not a second button */
+.demo-own:not([hidden]) + .actions { margin-top: 6px; }
+.demo-own:not([hidden]) + .actions .demo-run { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; font: inherit; font-size: .9rem; font-weight: 400; letter-spacing: normal; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.demo-own:not([hidden]) + .actions .demo-run:hover { color: #78137C; background: none; box-shadow: none; transform: none; }
+
+@media (max-width: 760px) {
+  .hero-link, .demo-own:not([hidden]) + .actions .demo-run { display: inline-flex; align-items: center; min-height: 44px; }
+}

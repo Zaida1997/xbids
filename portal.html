@@ -70,6 +70,25 @@ a{color:inherit}
 .card{background:var(--sheet);border-radius:8px;box-shadow:var(--shadow);padding:14px 14px 12px;margin-bottom:12px;cursor:pointer;border:1px solid transparent;transition:transform .15s,border-color .15s;position:relative;text-align:left;width:100%;display:block;color:inherit}
 .card:hover{border-color:var(--ink-faint);transform:translateY(-1px)}
 .card .top{position:absolute;top:-8px;right:10px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-weight:600}
+.card .sample,.lane-head .sample-note,.drawer-head .sample{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-weight:600;background:var(--ink-soft);color:#fff}
+.card .sample{position:absolute;top:-8px;left:10px}
+.drawer-head .sample{display:inline-block;margin-bottom:8px}
+.lane-head .sample-note{margin-left:auto;background:transparent;color:var(--ink-soft);border:1px solid var(--rule);padding:1px 7px;align-self:center}
+.lane-head .sample-note + .lane-total{margin-left:8px}
+/* Preview loading skeleton */
+.loading{padding:28px clamp(16px,3vw,32px) 40px}
+.loading .load-line{color:var(--ink-soft);font-size:15px;margin:0 0 16px;font-weight:600}
+.loading .board{padding:0;overflow:hidden}
+.loading .lane{min-height:320px;position:relative;overflow:hidden}
+.loading .lane::before,.loading .lane::after{content:"";display:block;height:14px;width:55%;background:var(--rule);border-radius:4px;margin:4px 4px 16px}
+.loading .lane::after{height:96px;width:auto;background:var(--sheet);border-radius:8px;margin:0;box-shadow:var(--shadow)}
+.loading .lane{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.loading .lane{animation:none}}
+.load-fail{background:var(--sheet);border-radius:8px;box-shadow:var(--shadow);padding:22px 24px;max-width:520px}
+.load-fail p{margin:0 0 14px;font-weight:600}
+.load-fail .row{display:flex;gap:10px;flex-wrap:wrap}
+.load-fail .btn{text-decoration:none}
 .card .buyer{font-size:12px;color:var(--ink-soft);font-weight:600;margin:0 0 3px}
 .card h3{font-size:15px;line-height:1.3;margin:0 0 8px;font-weight:700}
 .card .ref{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
@@ -190,9 +209,14 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   </div>
   <div class="zchat-actions" id="zchat-actions" hidden>
     <button class="btn ghost" type="button" id="zchat-r">Reply</button>
-    <a class="btn red" id="zchat-go" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener noreferrer">Book a meeting</a>
+    <a class="btn red" id="zchat-go" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener noreferrer">Book a call with our team</a>
   </div>
 </aside>
+
+<div class="loading" id="loading" role="status" aria-busy="true" aria-live="polite" hidden>
+  <p class="load-line" id="load-line">Setting up your board...</p>
+  <div class="board" id="load-board" aria-hidden="true"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
+</div>
 
 <main id="app" hidden>
   <div class="preview-bar" id="preview-bar" hidden>
@@ -244,14 +268,30 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   const sum = (cards) => cards.reduce((a, c) => a + (c.value || 0), 0);
   const owner = (c) => c.owner ? el("span", { class: "owner" }, el("img", { src: `/assets/agents/${c.owner}.jpg?v=3`, alt: "", width: 22, height: 22 }), el("span", { text: c.ownerName })) : null;
   const meter = (s) => el("span", { class: "meter" }, el("i", { class: scoreClass(s), style: `width:${s}%` }));
+  const isSample = (c) => PREVIEW && !c.live;
+  const indWord = (ind) => ind.replace(/^IT /, "IT ").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b);
+  // Preview only: KPI tiles built from real numbers in the preview response, never sample money.
+  function previewStats() {
+    const live = board.cards.filter((c) => c.live);
+    const total = board.industry ? Number((board.scanNote || "").match(/^(\d+) /)?.[1]) : NaN;
+    const soonest = live.map((c) => new Date(c.closes)).filter((d) => !isNaN(d)).sort((a, b) => a - b)[0];
+    return [
+      Number.isFinite(total) ? el("div", { class: "stat big" }, el("b", { text: total }), el("span", { text: `${indWord(board.industry)} tenders open now` })) : null,
+      board.industry ? el("div", { class: "stat" }, el("b", { text: live.length }), el("span", { text: "matched to you" })) : null,
+      soonest ? el("div", { class: "stat" }, el("b", { text: soonest.toLocaleDateString("en-CA", { month: "short", day: "numeric" }) }), el("span", { text: "soonest closing" })) : null,
+    ];
+  }
 
   function render() {
     $("#client-name").textContent = board.client;
     $("#updated").textContent = new Date(board.updated + "T12:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
-    $("#scan-note").textContent = board.scanNote || "";
+    $("#scan-note").textContent = !PREVIEW ? board.scanNote || ""
+      : board.cards.some((c) => c.live) ? "New matches are real open tenders. The other lanes show what your board looks like once we're bidding."
+      : "Every card here is a sample. It shows what your board looks like once we're bidding.";
     const by = (lane) => board.cards.filter((c) => c.lane === lane);
     const open = by("scouted").filter((c) => new Date(c.closes) > Date.now());
-    $("#stats").replaceChildren(
+    if (PREVIEW) $("#stats").replaceChildren(...previewStats().filter(Boolean));
+    else $("#stats").replaceChildren(
       el("div", { class: "stat big" }, el("b", { text: money(sum(board.cards.filter((c) => c.lane !== "results" && c.lane !== "scouted"))) }), el("span", { text: "in your pipeline" })),
       el("div", { class: "stat win" }, el("b", { text: money(sum(board.cards.filter((c) => c.won))) }), el("span", { text: "won so far" })),
       el("div", { class: "stat" }, el("b", { text: open.length }), el("span", { text: "open matches" })),
@@ -262,11 +302,12 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     $("#board").replaceChildren(...board.lanes.map((lane) => {
       const cards = by(lane.id).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (lane.id === "scouted" && a.score != null && b.score != null ? b.score - a.score : new Date(a.closes) - new Date(b.closes)));
       return el("div", { class: "lane" },
-        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), sum(cards) ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
+        el("div", { class: "lane-head" }, el("h2", { text: lane.title }), el("span", { class: "count", text: cards.length }), cards.length && cards.every(isSample) ? el("span", { class: "sample-note", text: "Sample" }) : null, sum(cards) ? el("span", { class: "lane-total", text: money(sum(cards)) }) : null),
         el("p", { class: "lane-hint", text: lane.hint }),
         cards.length ? cards.map((c) => {
           const due = dueInfo(c);
           return el("button", { class: "card", type: "button", onclick: (e) => openCard(c, e.currentTarget) },
+            isSample(c) ? el("span", { class: "sample", text: "Sample" }) : null,
             c.top ? el("span", { class: "top", text: "Top pick" }) : null,
             el("p", { class: "buyer", text: c.buyer }),
             el("h3", { text: c.title }),
@@ -309,6 +350,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     d.replaceChildren(
       el("div", { class: "drawer-head" },
         el("button", { class: "close", type: "button", "aria-label": "Close", onclick: closeCard }, "×"),
+        isSample(c) ? el("span", { class: "sample", text: "Sample" }) : null,
         el("p", { class: "buyer", text: c.buyer }),
         el("h2", { id: "d-title", text: c.title }),
         c.status ? el("div", { class: `status${c.won ? " won" : ""}`, text: c.status }) : null,
@@ -346,7 +388,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
       `Hi, I'm Zaid. I run the bid desk here.`,
       ind ? `Those ${liveCount || ""} ${ind.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders are real and open right now. Want me to check which ones ${co} could actually win?`.replace("  ", " ")
           : `Want me to pull the real tenders that fit ${co} and tell you which ones are worth bidding?`,
-      `Book a meeting with me and I'll get you started.`,
+      `Book a call with our team and we'll get you started.`,
     ];
     setTimeout(() => {
       box.hidden = false;
@@ -379,13 +421,45 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   $("#scrim").addEventListener("click", closeCard);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeCard(); });
 
+  // Preview only: a skeleton while the board builds, and a retry instead of a silent redirect if it fails.
+  const possessive = (n) => /s$/i.test(n) ? `${n}'` : `${n}'s`;
+  function showLoading(co) {
+    const box = $("#loading");
+    box.hidden = false; box.setAttribute("aria-busy", "true");
+    $("#load-line").textContent = `Setting up ${co ? possessive(co) : "your"} board...`;
+    $(".load-fail", box)?.remove();
+    $("#load-board").hidden = false;
+  }
+  function showLoadFail(co, ind) {
+    const box = $("#loading");
+    box.setAttribute("aria-busy", "false");
+    $("#load-line").textContent = "";
+    $("#load-board").hidden = true;
+    const href = `/fit-report?co=${encodeURIComponent(co)}${ind ? `&ind=${encodeURIComponent(ind)}` : ""}`;
+    box.append(el("div", { class: "load-fail" },
+      el("p", { text: "We couldn't build your preview just now." }),
+      el("div", { class: "row" },
+        el("button", { class: "btn red", type: "button", onclick: () => load() }, "Retry"),
+        el("a", { class: "btn ghost", href }, "Get my free fit report instead"),
+      ),
+    ));
+    $("button", box).focus();
+  }
   function showLogin() { $("#app").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; closeCard(); $("#pw").focus(); }
   async function load() {
     const qs = new URLSearchParams(location.search);
     const co = qs.get("co") || "", ind = qs.get("ind") || "";
+    if (PREVIEW) showLoading(co);
     const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}&ind=${encodeURIComponent(ind)}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
-    if (!r || !r.ok) return PREVIEW ? (location.href = "/") : showLogin();
-    board = (await r.json()).board;
+    if (PREVIEW) {
+      const data = r && r.ok ? await r.json().catch(() => null) : null;
+      if (!data?.board) return showLoadFail(co, ind);
+      board = data.board;
+      $("#loading").hidden = true;
+    } else {
+      if (!r || !r.ok) return showLogin();
+      board = (await r.json()).board;
+    }
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
     if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; startChat(board.client, board.industry || "", board.cards.filter((c) => c.live).length); if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
     render();

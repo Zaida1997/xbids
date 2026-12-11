@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/assets/styles.min.css?v=1c1b65c4cf">
+<link rel="stylesheet" href="/assets/styles.min.css?v=fcc6f755a3">
 <script>document.documentElement.classList.add("js")</script>
 
 </head>
@@ -92,7 +92,7 @@
           <li>Addenda and deadline tracking</li>
           <li>Monthly results report</li>
         </ul>
-        <a class="btn btn-ghost" href="/fit-report">Start with a fit report</a>
+        <a class="btn btn-ghost" href="/fit-report?plan=starter">Start with a fit report</a>
       </div>
       <div class="tier featured" data-plan="growth" data-rfps="10">
         <span class="tier-flag">Most chosen</span>
@@ -105,7 +105,7 @@
           <li>Unused RFPs roll over one month</li>
           <li>Monthly strategy call</li>
         </ul>
-        <a class="btn" href="/fit-report">Start with a fit report</a>
+        <a class="btn" href="/fit-report?plan=growth">Start with a fit report</a>
       </div>
       <div class="tier" data-plan="scale" data-rfps="20">
         <p class="tier-name">Scale</p>
@@ -117,16 +117,17 @@
           <li>Strategy call every two weeks</li>
           <li>Priority turnaround on tight deadlines</li>
         </ul>
-        <a class="btn btn-ghost" href="/fit-report">Start with a fit report</a>
+        <a class="btn btn-ghost" href="/fit-report?plan=scale">Start with a fit report</a>
       </div>
     </div>
+    <p class="tiers-more">Not sure which plan? <a href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a></p>
     <div class="founding">
       <p><strong>First-month offer:</strong> 3 RFPs for $1,000. One month at a fraction of the price, so you can see the wins before you commit to a plan.</p>
-      <a class="btn btn-small" href="/fit-report">Start your first month</a>
+      <a class="btn btn-small" href="/fit-report?offer=first-month">Start your first month</a>
     </div>
     <div class="founding single-bid">
       <p><strong>Just one bid?</strong> We'll write and submit a single RFP for $1,500. No subscription.</p>
-      <a class="btn btn-small btn-ghost" href="/fit-report">Ask about a single bid</a>
+      <a class="btn btn-small btn-ghost" href="/fit-report?offer=single-bid">Ask about a single bid</a>
     </div>
     <p class="form-small" style="margin-top:16px">Prices in CAD for Canadian clients and USD for US clients. Billed monthly in advance. Cancel with 30 days' notice. Taxes extra where they apply.</p>
   </div>
@@ -185,7 +186,10 @@
   <div class="wrap">
     <span class="ghost-stamp" aria-hidden="true">BID</span>
     <h2>Not sure which plan? Start free.</h2>
-    <a class="btn btn-red" href="/fit-report">Get your free fit report <span class="arrow" aria-hidden="true">→</span></a>
+    <div class="cta-actions">
+      <a class="btn btn-red" href="/fit-report">Get your free fit report <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a>
+    </div>
   </div>
 </section>
 <div class="mobile-cta" aria-hidden="true">
@@ -242,6 +246,6 @@
     <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses and, on request, submits them on behalf of its clients. Each client reviews and approves its own bids.</p>
   </div>
 </footer>
-<script src="/assets/main.js?v=c13abbde11" defer></script>
+<script src="/assets/main.js?v=c4a99339b0" defer></script>
 </body>
 </html>

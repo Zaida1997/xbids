@@ -7,9 +7,14 @@ description: RFP and proposal writing for government contracts in Canada and the
     <div>
       <h1>xBids is who companies hire to answer RFPs and win contracts.</h1>
       <p class="lede">No bid team needed. We scan every major procurement portal daily, tell you which RFPs and tenders to bid and which to <span class="mark mark-draw">skip</span>, and write the full proposal. You review it, then we submit it for you.</p>
-      <div class="actions">
-        <a class="btn" href="/fit-report">Get your free fit report <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="/demo?run">Watch a live demo</a>
+      <form class="pt-co hero-co" action="/preview" method="get">
+        <label for="hero-co-name">Type your company name to see your own bid board</label>
+        <div><input id="hero-co-name" name="co" type="text" maxlength="40" required placeholder="Your company name" autocomplete="organization"><button class="btn" type="submit">See your bid board <span class="arrow" aria-hidden="true">→</span></button></div>
+      </form>
+      <div class="hero-alt">
+        <a class="btn btn-ghost btn-small" href="/fit-report">Get your free fit report</a>
+        <a class="hero-link" href="/demo?run">Watch the live demo</a>
+        <a class="hero-link" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a>
       </div>
     </div>
 
@@ -24,32 +29,32 @@ description: RFP and proposal writing for government contracts in Canada and the
       </div>
       <ol class="desk-feed" id="desk-feed" aria-label="Sample tenders being scored">
         <li class="tender is-bid stamped">
-          <div class="tender-meta"><span>CanadaBuys</span><span>Federal department</span><span class="closes">Closes in 18 days</span></div>
-          <p class="tender-title">Web application modernization and support services</p>
-          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:86%"></div></div><span class="meter-value">fit 86</span></div>
-          <p class="tender-why">Matches 3 recent projects · 70% technical weighting</p>
-          <div class="stamp">BID<small>fit 86</small></div>
+          <div class="tender-meta"><span>bids&amp;tenders</span><span>Ontario municipality</span><span class="closes">Closes in 14 days</span></div>
+          <p class="tender-title">Road resurfacing and curb repairs, 2027 program</p>
+          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:82%"></div></div><span class="meter-value">fit 82</span></div>
+          <p class="tender-why">Matches 3 recent paving jobs · bid bond required</p>
+          <div class="stamp">BID<small>fit 82</small></div>
         </li>
         <li class="tender is-skip stamped" style="--tilt:4deg">
-          <div class="tender-meta"><span>MERX</span><span>Provincial agency</span><span class="closes">Closes in 6 days</span></div>
-          <p class="tender-title">Enterprise licence renewal and hardware refresh</p>
-          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:31%"></div></div><span class="meter-value">fit 31</span></div>
-          <p class="tender-why">Reseller authorization required · price-only award</p>
-          <div class="stamp">SKIP<small>fit 31</small></div>
+          <div class="tender-meta"><span>CanadaBuys</span><span>Federal department</span><span class="closes">Closes in 9 days</span></div>
+          <p class="tender-title">Base-wide janitorial and waste services</p>
+          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:34%"></div></div><span class="meter-value">fit 34</span></div>
+          <p class="tender-why">Security clearance needed for all staff · not held</p>
+          <div class="stamp">SKIP<small>fit 34</small></div>
         </li>
         <li class="tender is-bid stamped">
-          <div class="tender-meta"><span>bids&amp;tenders</span><span>Ontario municipality</span><span class="closes">Closes in 11 days</span></div>
-          <p class="tender-title">Customer portal and online payments implementation</p>
-          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:78%"></div></div><span class="meter-value">fit 78</span></div>
-          <p class="tender-why">Budget published · no incumbent</p>
-          <div class="stamp">BID<small>fit 78</small></div>
+          <div class="tender-meta"><span>Biddingo</span><span>School board</span><span class="closes">Closes in 19 days</span></div>
+          <p class="tender-title">Custodial services for 14 schools</p>
+          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:84%"></div></div><span class="meter-value">fit 84</span></div>
+          <p class="tender-why">Multi-site cleaning on file · 3-year term</p>
+          <div class="stamp">BID<small>fit 84</small></div>
         </li>
         <li class="tender is-bid stamped">
           <div class="tender-meta"><span>BidNet Direct</span><span>US county</span><span class="closes">Closes in 21 days</span></div>
-          <p class="tender-title">Permitting and inspections software implementation</p>
-          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:72%"></div></div><span class="meter-value">fit 72</span></div>
-          <p class="tender-why">Remote delivery allowed · insurance to confirm</p>
-          <div class="stamp">BID<small>fit 72</small></div>
+          <p class="tender-title">HVAC preventive maintenance, 9 county buildings</p>
+          <div class="meter"><div class="meter-track"><div class="meter-fill" style="width:76%"></div></div><span class="meter-value">fit 76</span></div>
+          <p class="tender-why">Licensed techs on staff · US insurance to confirm</p>
+          <div class="stamp">BID<small>fit 76</small></div>
         </li>
       </ol>
       <p class="desk-note">Sample feed with illustrative tenders. Your real feed is matched to your services and regions.</p>
@@ -74,6 +79,7 @@ description: RFP and proposal writing for government contracts in Canada and the
         <p class="crew-ind-q"><span id="crew-ind-msg">Looks like you're in</span> <b id="crew-ind-name"></b><span id="crew-ind-tail">. Not right? Pick yours:</span></p>
         <div class="crew-ind-chips" id="crew-ind-chips" role="radiogroup" aria-label="Your industry"></div>
       </div>
+      <a class="crew-portal crew-gate-go" id="crew-portal-now" href="/preview" hidden><span class="step">2</span> See <span data-portal-co>your</span> bid board <span aria-hidden="true">&rarr;</span></a>
       <small>We'll set up your team and a bid board with real open tenders in your industry. Nothing is saved.</small>
     </form>
     <div class="crew-head reveal">
@@ -114,7 +120,7 @@ description: RFP and proposal writing for government contracts in Canada and the
       </div>
     </div>
     <div class="crew-foot">
-      <a class="crew-portal" id="crew-portal" href="/preview"><span class="step">2</span> View <span id="crew-portal-co">your</span> portal <span aria-hidden="true">&rarr;</span></a>
+      <a class="crew-portal" id="crew-portal" href="/preview"><span class="step">2</span> See <span id="crew-portal-co" data-portal-co>your</span> bid board <span aria-hidden="true">&rarr;</span></a>
       <small class="crew-portal-hint" id="crew-portal-hint">Real open tenders in your industry, on your own bid board.</small>
     </div>
   </div>
@@ -283,14 +289,7 @@ description: RFP and proposal writing for government contracts in Canada and the
         <div class="tier-price">$3,500<small>/month</small></div>
         <p class="tier-credits">5 RFPs a month</p>
         <p class="tier-unit">Any size · $700 per RFP</p>
-        <ul>
-          <li>Daily scanning and fit scoring</li>
-          <li>Your bid knowledge base, built once</li>
-          <li>Submission handled for you</li>
-          <li>Addenda and deadline tracking</li>
-          <li>Monthly results report</li>
-        </ul>
-        <a class="btn btn-ghost" href="/fit-report">Start with a fit report</a>
+        <a class="btn btn-ghost" href="/fit-report?plan=starter">Start with a fit report</a>
       </div>
       <div class="tier featured" data-plan="growth" data-rfps="10">
         <span class="tier-flag">Most chosen</span>
@@ -298,33 +297,24 @@ description: RFP and proposal writing for government contracts in Canada and the
         <div class="tier-price">$6,500<small>/month</small></div>
         <p class="tier-credits">10 RFPs a month</p>
         <p class="tier-unit">Any size · $650 per RFP</p>
-        <ul>
-          <li>Everything in Starter</li>
-          <li>Unused RFPs roll over one month</li>
-          <li>Monthly strategy call</li>
-        </ul>
-        <a class="btn" href="/fit-report">Start with a fit report</a>
+        <a class="btn" href="/fit-report?plan=growth">Start with a fit report</a>
       </div>
       <div class="tier" data-plan="scale" data-rfps="20">
         <p class="tier-name">Scale</p>
         <div class="tier-price">$11,000<small>/month</small></div>
         <p class="tier-credits">20 RFPs a month</p>
         <p class="tier-unit">Any size · $550 per RFP</p>
-        <ul>
-          <li>Everything in Growth</li>
-          <li>Strategy call every two weeks</li>
-          <li>Priority turnaround on tight deadlines</li>
-        </ul>
-        <a class="btn btn-ghost" href="/fit-report">Start with a fit report</a>
+        <a class="btn btn-ghost" href="/fit-report?plan=scale">Start with a fit report</a>
       </div>
     </div>
+    <p class="tiers-more"><a href="/pricing">Compare plans</a> <span aria-hidden="true">·</span> Not sure which plan? <a href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a></p>
     <div class="founding reveal">
       <p><strong>First-month offer:</strong> 3 RFPs for $1,000. One month at a fraction of the price, so you can see the wins before you commit to a plan.</p>
-      <a class="btn btn-small" href="/fit-report">Start your first month</a>
+      <a class="btn btn-small" href="/fit-report?offer=first-month">Start your first month</a>
     </div>
     <div class="founding single-bid reveal">
       <p><strong>Just one bid?</strong> We'll write and submit a single RFP for $1,500. No subscription.</p>
-      <a class="btn btn-small btn-ghost" href="/fit-report">Ask about a single bid</a>
+      <a class="btn btn-small btn-ghost" href="/fit-report?offer=single-bid">Ask about a single bid</a>
     </div>
     <p class="form-small" style="margin-top:16px">Win fee: $1,000 per $100,000 awarded, capped at $25,000 per contract. <a href="/pricing#win">How it works</a></p>
   </div>
@@ -374,6 +364,9 @@ description: RFP and proposal writing for government contracts in Canada and the
   <div class="wrap">
     <span class="ghost-stamp" aria-hidden="true">BID</span>
     <h2>See which open tenders fit you. Free.</h2>
-    <a class="btn btn-red" href="/fit-report">Get your free fit report <span class="arrow" aria-hidden="true">→</span></a>
+    <div class="cta-actions">
+      <a class="btn btn-red" href="/fit-report">Get your free fit report <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a>
+    </div>
   </div>
 </section>

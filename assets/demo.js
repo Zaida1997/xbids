@@ -229,7 +229,7 @@
     const btn = $("#demo-run");
     btn.hidden = false;
     btn.disabled = false;
-    btn.firstChild.textContent = mine ? `Run the ${mine.co} demo ` : "Run the GenPack demo ";
+    btn.firstChild.textContent = mine ? `Run the ${mine.co} demo ` : "Or watch it on a sample company ";
     $("#demo-cta").hidden = true;
     $("#demo-reset").hidden = true;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });

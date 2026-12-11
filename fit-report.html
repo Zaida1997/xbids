@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/assets/styles.min.css?v=1c1b65c4cf">
+<link rel="stylesheet" href="/assets/styles.min.css?v=fcc6f755a3">
 <script>document.documentElement.classList.add("js")</script>
 
 </head>
@@ -58,14 +58,15 @@
   <div class="wrap form-shell">
     <div>
       <p class="eyebrow">Free fit report</p>
-      <h1>See which open tenders fit you.</h1>
-      <p class="lede" style="margin-top:18px">Tell us what you do. Within 2 business days you get a short report of open public tenders that match, scored and explained.</p>
+      <h1 id="fit-h1">See which open tenders fit you.</h1>
+      <p class="lede" id="fit-lede" style="margin-top:18px">Tell us what you do. Within 2 business days you get a short report of open public tenders that match, scored and explained.</p>
       <ul class="checklist">
         <li>Up to 5 open tenders matched to you, out of 1,500+ we track daily</li>
         <li>A fit score and a go or skip call for each</li>
         <li>The mandatory requirements and closing date for each</li>
         <li>No obligation and no sales sequence if you're not interested</li>
       </ul>
+      <p class="fit-talk">Rather talk first? <a href="https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true" target="_blank" rel="noopener">Book a call</a></p>
     </div>
 
     <form class="form" id="fit-form" novalidate>
@@ -123,6 +124,8 @@
           </div>
         </fieldset>
       </div>
+      <!-- The plan or offer picked on /pricing, set from ?plan= or ?offer= -->
+      <input type="hidden" name="interest" id="interest" value="">
       <!-- Bots fill this hidden field; people never see it -->
       <div class="hp" aria-hidden="true"><label for="company_url_2">Leave this empty</label><input id="company_url_2" name="company_url_2" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Get my free fit report</button>
@@ -181,6 +184,6 @@
     <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses and, on request, submits them on behalf of its clients. Each client reviews and approves its own bids.</p>
   </div>
 </footer>
-<script src="/assets/main.js?v=c13abbde11" defer></script>
+<script src="/assets/main.js?v=c4a99339b0" defer></script>
 </body>
 </html>

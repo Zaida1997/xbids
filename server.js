@@ -114,7 +114,7 @@ async function handleFitReport(req, res) {
   const fresh = seen && seen.until > Date.now() ? seen : { count: 0, until: Date.now() + 3_600_000 };
   if (fresh.count >= 5) return reply(429, { ok: false, error: "Too many requests. Try again in an hour." });
   leadLimits.set(ip, { ...fresh, count: fresh.count + 1 });
-  const fields = ["name", "email", "company", "website", "industry", "regions", "services", "contract_size", "bid_before", "tender"];
+  const fields = ["name", "email", "company", "website", "industry", "regions", "services", "contract_size", "bid_before", "tender", "interest"];
   const lead = Object.fromEntries(fields.map((k) => [k, String(data[k] || "").slice(0, 3000).trim()]));
   const missing = ["name", "email", "company", "industry"].filter((k) => !lead[k]);
   if (missing.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return reply(400, { ok: false, error: "Please fill in your name, work email, company and industry." });
@@ -176,11 +176,66 @@ async function handleChat(req, res) {
   return saved || forwarded ? reply(200, { ok: true }) : reply(502, { ok: false });
 }
 
+// bids&tenders gives only a per-buyer time zone, and it is often wrong: BC buyers (Metro Vancouver,
+// Fraser Health) come back as America/Whitehorse, which tenders.js reads as Yukon; Alberta buyers come
+// back as America/Regina (Saskatchewan); Government of Yukon comes back as America/Phoenix. So for
+// bids&tenders we place the buyer by name or portal subdomain first, then trust only the time zones
+// that point at one province. Anything still unclear gets no province and shows as "Canada".
+const PLACE_HINTS = [
+  ["YT", /\byukon\b|whitehorse|carcross|tagish|dawson city|watson lake|haines junction|kluane|teslin|vuntut|gwitchin|kwanlin|ta.an kw|champagne and aishihik|selkirk first nation|na-cho|tr.ond|little salmon|liard first nation/i],
+  ["BC", /british columbia|\bb\.?c\.? (hydro|housing|transit|ferries)|vancouver|langley|lake country|fraser (health|valley)|interior health|island health|northern health|kelowna|abbotsford|chilliwack|surrey|burnaby|coquitlam|new westminster|maple ridge|pitt meadows|\bdelta\b|squamish|whistler|nanaimo|comox|campbell river|courtenay|city of victoria|capital regional district|saanich|prince george|kamloops|penticton|vernon|cranbrook|\bnelson\b|okanagan|kootenay|sunshine coast|powell river|port alberni|cowichan|metrovancouver|\bdnv\b|\bsd\d+\b|school district no/i],
+  ["AB", /\balberta\b|calgary|edmonton|lethbridge|red deer|medicine hat|grande prairie|wood buffalo|\brmwb\b|fort mcmurray|okotoks|airdrie|canmore|st\.? albert|stalbert|strathcona county|parkland county|leduc|spruce grove|cold lake|flagstaff|countygp|lloydminster/i],
+  ["SK", /saskatchewan|saskatoon|regina|moose jaw|prince albert|swift current|yorkton/i],
+  ["MB", /manitoba|winnipeg|brandon|steinbach/i],
+  ["NB", /new brunswick|nouveau-brunswick|moncton|saint john\b|saintjohn|fredericton|miramichi|dieppe|mount allison|\bmta\b/i],
+  ["NS", /nova scotia|halifax|dartmouth|cape breton|\bchester\b|lunenburg|truro/i],
+  ["PE", /prince edward island|charlottetown|summerside/i],
+  ["NL", /newfoundland|labrador|st\.? john.?s|stjohns|nlhydro/i],
+];
+// Time zones (as tenders.js maps them) that bids&tenders also uses for buyers in other provinces
+const AMBIGUOUS_TZ = new Set(["SK", "NS"]);
+const PACIFIC_TZ = /^(America\/(Vancouver|Los_Angeles|Whitehorse)|US\/Pacific|Canada\/Pacific|PST|PDT|PT|Pacific( (Standard|Daylight) Time)?)$/i;
+
+// Province code for a tender, or "" when it is genuinely unclear (the page then says "Canada")
+function regionFor(t) {
+  if (t.country !== "CA" || t.source !== "bids&tenders") return t.region || "";
+  if (t.tz && PACIFIC_TZ.test(t.tz)) return "BC";
+  const host = (String(t.url || "").match(/^https?:\/\/([^./]+)\./) || [])[1] || "";
+  const text = `${t.buyer || ""} ${host}`;
+  // Names only settle the provinces bids&tenders gets wrong (YT, the shared AB/SK and NS/NB time zones, or none)
+  if (!t.region || t.region === "YT" || AMBIGUOUS_TZ.has(t.region)) for (const [code, re] of PLACE_HINTS) if (re.test(text)) return code;
+  // America/Whitehorse on bids&tenders is the Pacific (BC) buyers; Yukon buyers are caught by name above
+  if (t.region === "YT") return "BC";
+  return AMBIGUOUS_TZ.has(t.region) ? "" : t.region || "";
+}
+
+// Fix regions in place on the shared tender objects, so seo.js pages and the preview board agree
+const placed = new WeakSet();
+async function placeTenders() {
+  const { tenders } = await openTenders();
+  for (const t of tenders) if (!placed.has(t)) { t.region = regionFor(t); placed.add(t); }
+}
+
+// Same fix for the /api/tenders JSON, whose rows are [title, buyer, city, region, country, ref, closes, url, source, ...]
+let placedBody = { from: null, body: null };
+function placeBody(body) {
+  if (placedBody.from === body) return placedBody.body;
+  let out = body;
+  try {
+    const data = JSON.parse(body);
+    for (const r of data.tenders || []) r[3] = regionFor({ buyer: r[1], region: r[3], country: r[4], url: r[7], source: r[8] });
+    out = JSON.stringify(data);
+  } catch (err) { console.error("tender regions", err); }
+  placedBody = { from: body, body: out };
+  return out;
+}
+
 // /api/tenders: the merged live feed, compressed once per refresh
 let tendersCache = { body: null, br: null, gzip: null };
 async function serveTenders(req, res) {
-  const body = await tendersJson();
-  if (!body) { res.writeHead(503, { "Content-Type": "application/json" }).end('{"tenders":[]}'); return; }
+  const feed = await tendersJson();
+  if (!feed) { res.writeHead(503, { "Content-Type": "application/json" }).end('{"tenders":[]}'); return; }
+  const body = placeBody(feed);
   if (tendersCache.body !== body) {
     const raw = Buffer.from(body);
     tendersCache = { body, br: brotliCompressSync(raw, { params: { [zlib.BROTLI_PARAM_QUALITY]: 6 } }), gzip: gzipSync(raw, { level: 6 }), raw };
@@ -393,12 +448,13 @@ const closesLabel = (iso) => {
   return `${p.weekday} ${p.month} ${p.day}, ${p.hour}:${p.minute} ${String(p.dayPeriod || "").replace(/\./g, "").toLowerCase()} ET`;
 };
 async function industryBoard(board, co, ind) {
+  await placeTenders();
   const { tenders } = await openTenders();
   const soon = Date.now() + 3 * 86_400_000;
   const live = tenders.filter((t) => t.category === ind && Date.parse(t.closes) > soon).sort((a, b) => Date.parse(a.closes) - Date.parse(b.closes)).slice(0, 5);
   const real = live.map((t, i) => ({
     id: `live${i}`, lane: "scouted", live: true, top: i === 0,
-    title: t.title, buyer: [t.buyer, t.region].filter(Boolean).join(", "), ref: t.ref || t.source,
+    title: t.title, buyer: [t.buyer, t.region || (t.country === "CA" ? "Canada" : "")].filter(Boolean).join(", "), ref: t.ref || t.source,
     closes: t.closes, closesLabel: closesLabel(t.closes),
     type: `Open now on ${t.source}`, summary: `A real, open ${ind.toLowerCase()} tender from ${t.source}.`,
     brief: { buying: t.title, fit: [`In ${co}'s industry: ${ind}`], watch: ["We read the full documents before scoring it for you"], need: [] },
@@ -476,6 +532,7 @@ createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405).end(); return; }
 
     if (url.pathname === "/api/tenders") { await serveTenders(req, res); return; }
+    if (url.pathname === "/tenders" || url.pathname.startsWith("/tenders/") || url.pathname === "/sitemap.xml") await placeTenders();
     if (url.pathname === "/tenders" || url.pathname === "/tenders/") { sendRendered(req, res, 200, await renderIndex(ROOT), TYPES[".html"]); return; }
     if (url.pathname.startsWith("/tenders/")) {
       const page = await renderTenderPath(ROOT, url.pathname);

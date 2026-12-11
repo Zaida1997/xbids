@@ -1,6 +1,7 @@
 // xBids: navigation, triage desk, plan finder, win fee calculator, fit report form.
 
 const CONTACT_EMAIL = "bids@247labs.com";
+const BOOK = "https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true";
 const WIN_FEE_RATE = 0.01;
 const WIN_FEE_CAP = 25000;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,16 +62,16 @@ if (report) {
 
 // ---------- Live triage desk (sample data) ----------
 const TENDERS = [
-  { src: "CanadaBuys", buyer: "Federal department", closes: 18, title: "Web application modernization and support services", score: 86, why: "Matches 3 recent projects · 70% technical weighting" },
-  { src: "MERX", buyer: "Provincial agency", closes: 6, title: "Enterprise licence renewal and hardware refresh", score: 31, why: "Reseller authorization required · price-only award" },
-  { src: "bids&tenders", buyer: "Ontario municipality", closes: 11, title: "Customer portal and online payments implementation", score: 78, why: "Budget published · no incumbent" },
-  { src: "BidNet Direct", buyer: "US county", closes: 21, title: "Permitting and inspections software implementation", score: 72, why: "Remote delivery allowed · insurance to confirm" },
-  { src: "BC Bid", buyer: "Health authority", closes: 9, title: "Clinical staffing and scheduling services", score: 24, why: "Staffing agency licence required · outside your services" },
-  { src: "Bonfire", buyer: "University", closes: 15, title: "Student CRM implementation and integration", score: 81, why: "Two comparable CRM builds · integration-heavy scoring" },
-  { src: "Alberta Purchasing", buyer: "Provincial ministry", closes: 13, title: "Application maintenance and support services", score: 74, why: "Support model matches yours · 3-year term" },
-  { src: "SaskTenders", buyer: "Crown corporation", closes: 4, title: "Fleet telematics hardware supply", score: 18, why: "Hardware supply only · no services component" },
-  { src: "CanadaBuys", buyer: "Federal agency", closes: 25, title: "Digital accessibility audit and remediation", score: 83, why: "WCAG work on file · bilingual reviewer available" },
-  { src: "Biddingo", buyer: "School board", closes: 10, title: "Custodial services for 14 schools", score: 12, why: "Outside your services" },
+  { src: "bids&tenders", buyer: "Ontario municipality", closes: 14, title: "Road resurfacing and curb repairs, 2027 program", score: 82, why: "Matches 3 recent paving jobs · bid bond required" },
+  { src: "CanadaBuys", buyer: "Federal department", closes: 9, title: "Base-wide janitorial and waste services", score: 34, why: "Security clearance needed for all staff · not held" },
+  { src: "Biddingo", buyer: "School board", closes: 19, title: "Custodial services for 14 schools", score: 84, why: "Multi-site cleaning on file · 3-year term" },
+  { src: "BidNet Direct", buyer: "US county", closes: 21, title: "HVAC preventive maintenance, 9 county buildings", score: 76, why: "Licensed techs on staff · US insurance to confirm" },
+  { src: "MERX", buyer: "Provincial agency", closes: 6, title: "Commercial kitchen equipment supply", score: 22, why: "Supply only · no services component" },
+  { src: "Bonfire", buyer: "University", closes: 15, title: "Residence renovation, washrooms and finishes", score: 79, why: "Comparable renovation projects · site visit mandatory" },
+  { src: "Alberta Purchasing", buyer: "Provincial ministry", closes: 13, title: "Facility maintenance services, 6 regional offices", score: 74, why: "Multi-site model matches yours · 3-year term" },
+  { src: "bids&tenders", buyer: "Ontario town", closes: 4, title: "Snow clearing and sanding, town facilities", score: 48, why: "Equipment list short by 2 loaders · 24/7 callout required" },
+  { src: "CanadaBuys", buyer: "Federal agency", closes: 25, title: "Network cabling and IT support services", score: 71, why: "Cabling certifications on file · bilingual support needed" },
+  { src: "SaskTenders", buyer: "Crown corporation", closes: 10, title: "Fleet vehicle supply", score: 18, why: "Vehicle supply only · outside your services" },
 ];
 const BID_AT = 60;
 
@@ -213,7 +214,8 @@ if (finder) {
       detail.textContent = `${bids} of ${match.dataset.rfps} RFPs a month`;
     } else {
       planEl.textContent = "Custom";
-      detail.textContent = `${bids} RFPs a month · let's talk`;
+      detail.textContent = `${bids} RFPs a month · `;
+      detail.append(Object.assign(document.createElement("a"), { href: BOOK, target: "_blank", rel: "noopener", textContent: "let's talk" }));
     }
   };
 
@@ -270,6 +272,22 @@ if (form) {
   if (ind && form.elements.industry && [...form.elements.industry.options].some((o) => o.value === ind)) form.elements.industry.value = ind;
   if (tender && form.elements.services && !form.elements.services.value) form.elements.services.value = "I want to bid on: " + tender.slice(0, 600);
 
+  // Arriving from /pricing: match the heading to the plan or offer, and send it with the form
+  const INTERESTS = {
+    "offer:first-month": ["Start your first month: 3 RFPs for $1,000.", "Tell us what you do. Within 2 business days you get a free fit report of open tenders that match, and we'll follow up about your first month.", "First month: 3 RFPs for $1,000"],
+    "offer:single-bid": ["Get one RFP written and submitted for $1,500.", "Tell us what you do and which tender you have in mind. Within 2 business days you get a free fit report and we'll follow up about your bid.", "Single bid: $1,500"],
+    "plan:starter": ["Start on the Starter plan: 5 RFPs a month for $3,500.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Starter plan: $3,500/month, 5 RFPs"],
+    "plan:growth": ["Start on the Growth plan: 10 RFPs a month for $6,500.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Growth plan: $6,500/month, 10 RFPs"],
+    "plan:scale": ["Start on the Scale plan: 20 RFPs a month for $11,000.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Scale plan: $11,000/month, 20 RFPs"],
+  };
+  const pick = INTERESTS["offer:" + qs.get("offer")] || INTERESTS["plan:" + qs.get("plan")];
+  if (pick) {
+    const h1 = document.querySelector("#fit-h1"), lede = document.querySelector("#fit-lede");
+    if (h1) h1.textContent = pick[0];
+    if (lede) lede.textContent = pick[1];
+    if (form.elements.interest) form.elements.interest.value = pick[2];
+  }
+
   // Turnstile callbacks: clear the "complete the check" message once it passes
   window.onCaptchaPass = () => {
     if (status.dataset.captcha) { status.textContent = ""; status.className = "form-status"; delete status.dataset.captcha; }
@@ -307,10 +325,13 @@ if (form) {
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
+      const keep = form.elements.interest?.value;
       form.reset();
+      if (keep) form.elements.interest.value = keep;
       window.turnstile?.reset();
       status.className = "form-status ok";
-      status.textContent = "Request sent. Your fit report arrives by email within 2 business days.";
+      status.textContent = "Request sent. Your fit report arrives by email within 2 business days. Rather talk sooner? ";
+      status.append(Object.assign(document.createElement("a"), { href: BOOK, target: "_blank", rel: "noopener", textContent: "Book a call" }));
       button.textContent = "Request sent";
     } catch {
       const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n");
@@ -337,8 +358,8 @@ if (form) {
   const indBox = document.getElementById("crew-ind");
   const setPortalHref = () => {
     window.xbRememberCompany?.(co, industry);
-    const pb = document.getElementById("crew-portal");
-    if (pb) pb.href = `/preview?co=${encodeURIComponent(co)}${industry ? `&ind=${encodeURIComponent(industry)}` : ""}`;
+    const href = `/preview?co=${encodeURIComponent(co)}${industry ? `&ind=${encodeURIComponent(industry)}` : ""}`;
+    document.querySelectorAll(".crew .crew-portal").forEach((pb) => { pb.href = href; });
   };
   const drawChips = (guessed) => {
     if (!indBox) return;
@@ -378,20 +399,39 @@ if (form) {
     void input?.offsetWidth;
     input?.closest(".crew-gate")?.classList.add("nudge");
   });
+  // Enter in the name box opens the portal (after the industry guess, so the board opens in the right industry)
+  input?.addEventListener("keydown", async (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (!co) { input.closest(".crew-gate")?.classList.remove("nudge"); void input.offsetWidth; input.closest(".crew-gate")?.classList.add("nudge"); return; }
+    if (!industry && co.length >= 2) {
+      clearTimeout(lookupT);
+      const n = ++lookupN;
+      const r = await Promise.race([
+        fetch(`/api/industry?co=${encodeURIComponent(co)}`).then((x) => x.json()).catch(() => null),
+        new Promise((res) => setTimeout(() => res(null), 2500)),
+      ]);
+      if (n === lookupN && r) { industries = r.industries || industries; industry = r.industry || ""; drawChips(true); }
+    }
+    setPortalHref();
+    location.href = document.getElementById("crew-portal-now")?.href || document.getElementById("crew-portal").href;
+  });
   const state = items.map((el) => ({ el, lines: JSON.parse(el.dataset.status), i: 0, text: el.querySelector(".crew-text") }));
   const show = (s) => { s.text.textContent = fill(s.lines[s.i]); };
   if (input) {
     let flashT;
     input.addEventListener("input", () => {
       co = input.value.trim().replace(/\s+/g, " ");
+      if (co !== input.dataset.lastCo) industry = "";
+      input.dataset.lastCo = co;
       title.textContent = co || "your company";
       document.querySelector(".crew")?.classList.toggle("named", !!co);
-      const pb = document.getElementById("crew-portal");
       lookupIndustry(co);
-      if (pb) {
-        setPortalHref();
-        document.getElementById("crew-portal-co").textContent = !co ? "your" : /s$/i.test(co) ? `${co}'` : `${co}'s`;
-      }
+      setPortalHref();
+      document.querySelectorAll(".crew [data-portal-co]").forEach((el) => { el.textContent = !co ? "your" : /s$/i.test(co) ? `${co}'` : `${co}'s`; });
+      // Step 2 shows right under the name box as soon as there is a name
+      const now = document.getElementById("crew-portal-now");
+      if (now) now.hidden = !co;
       state.forEach(show);
       clearTimeout(flashT);
       document.querySelectorAll(".crew-agent").forEach((a) => a.classList.add("flash"));
@@ -494,7 +534,6 @@ if (form) {
 // on whatever page they are on. Closing it hides it for that company for the rest of the visit.
 (() => {
   const KEY = "xb_co";
-  const BOOK = "https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true";
   const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { return null; } };
   const write = (v) => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
   let timer = null;
@@ -538,7 +577,7 @@ if (form) {
     const lines = [
       "Hi, I'm Zaid. I run the bid desk here.",
       count ? `I found ${count.toLocaleString("en-CA")} open ${lower(s.ind)} tenders that may fit ${s.co}.` : `I can pull the open tenders that may fit ${s.co}.`,
-      "Book a meeting with me and I'll get you started.",
+      "Book a call with our team and we'll get you started.",
     ];
     const msgs = h("div", { class: "xbc-msgs" });
     const typing = h("div", { class: "xbc-typing", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
@@ -550,7 +589,7 @@ if (form) {
     const form = h("form", { class: "xbc-reply", hidden: "" }, text, email, hp, send, status);
     const actions = h("div", { class: "xbc-actions", hidden: "" },
       h("button", { class: "btn btn-ghost", type: "button", text: "Reply", onclick: () => { actions.hidden = true; form.hidden = false; text.focus(); } }),
-      h("a", { class: "btn btn-red", href: BOOK, target: "_blank", rel: "noopener noreferrer", text: "Book a meeting" }));
+      h("a", { class: "btn btn-red", href: BOOK, target: "_blank", rel: "noopener noreferrer", text: "Book a call" }));
     const box = h("aside", { id: "xb-chat", class: "xbc", "aria-label": "Message from Zaid", "aria-live": "polite" },
       h("div", { class: "xbc-head" },
         h("img", { src: "/assets/team/zaid-asmal.jpg", alt: "", width: "40", height: "40" }),
