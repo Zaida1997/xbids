@@ -508,7 +508,8 @@ if (form) {
     $("w-size-out").textContent = money(v);
     $("w-rate-out").textContent = `${a} in ${b}`;
     $("w-plan").textContent = name;
-    document.querySelectorAll(".tier[data-plan]").forEach((tier) => {
+    // On /pricing the plan finder owns the plan highlight
+    if (!document.getElementById("finder")) document.querySelectorAll(".tier[data-plan]").forEach((tier) => {
       const hit = tier.querySelector(".tier-name")?.textContent.trim() === name;
       tier.classList.toggle("recommended", hit);
       tier.querySelector(".rec-flag")?.remove();
