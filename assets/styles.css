@@ -1312,3 +1312,28 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 /* Dark panels use 247 navy, not near-black */
 .crew, .desk, .vault-proof, .worth-out { background-color: var(--navy); }
 .crew { background-image: radial-gradient(90% 70% at 85% 0%, rgba(120, 19, 124, .35), rgba(120, 19, 124, 0) 60%); }
+
+/* ---------- Readability on navy: purple is too dark there, so dark sections use 247's lavender accent ---------- */
+.section-ink, .crew, .worth-out, .vault-proof, .cta-band, .duty-us, .tender-cta, .mobile-cta {
+  --red: #D8B4FE; --red-deep: #C79CF5; --red-tint: rgba(216, 180, 254, .14);
+}
+/* Body copy and small labels on navy: lighter so they read easily */
+.section-ink p, .section-ink .lede, .crew p, .worth-out p, .vault-proof p:last-child { color: #C9C6DA; }
+.timeline p { color: #C9C6DA; font-size: 0.98rem; }
+.timeline .t-when { color: #D8B4FE; font-weight: 600; font-size: .8rem; }
+.timeline .t-who { color: #A9A6C2; }
+.timeline .t-dot { border-color: #D8B4FE; }
+.timeline .t-dot::after { background: #D8B4FE; }
+.timeline::before { background: linear-gradient(90deg, #B98AE8 0 80%, transparent 80% 100%), repeating-linear-gradient(90deg, #4A4D78 0 6px, transparent 6px 12px); }
+@media (max-width: 900px) { .timeline::before { background: linear-gradient(#B98AE8 0 82%, #4A4D78 82% 100%); } }
+/* Buttons on navy stay solid 247 purple with white text */
+.section-ink .btn:not(.btn-ghost), .crew .btn:not(.btn-ghost), .worth-out .btn:not(.btn-ghost), .cta-band .btn:not(.btn-ghost), .mobile-cta .btn:not(.btn-ghost), .tender-cta .btn:not(.btn-ghost), .crew-portal {
+  background: #78137C; border-color: #78137C; color: #fff;
+}
+.section-ink .btn:not(.btn-ghost):hover, .crew .btn:not(.btn-ghost):hover, .worth-out .btn:not(.btn-ghost):hover, .cta-band .btn:not(.btn-ghost):hover, .mobile-cta .btn:not(.btn-ghost):hover, .crew-portal:hover {
+  background: #fff; border-color: #fff; color: #78137C;
+}
+/* Text accents that sit on navy: lavender instead of purple */
+.crew-co { color: #D8B4FE; text-shadow: 0 0 18px rgba(216, 180, 254, .35); }
+.crew-desk, .crew-ind-q b, .worth-big span, .section-ink .step-no { color: #D8B4FE; }
+.crew-lead img { box-shadow: 0 0 0 3px #14173F, 0 0 0 5px #D8B4FE; }
