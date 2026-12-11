@@ -596,7 +596,7 @@ if (form) {
         h("div", {}, h("b", { text: "Zaid Asmal" }), h("small", { text: "Director of Bid Strategy, xBids" })),
         h("button", { class: "xbc-x", type: "button", "aria-label": "Close", text: "×", onclick: () => { box.remove(); const v = read(); if (v) write({ ...v, closed: true }); } })),
       h("div", { class: "xbc-body" }, msgs, typing, form),
-      h("a", { class: "xbc-portal", href: portal, text: `View ${/s$/i.test(s.co) ? `${s.co}'` : `${s.co}'s`} portal →` }),
+      h("a", { class: "xbc-portal", href: portal, text: `See ${/s$/i.test(s.co) ? `${s.co}'` : `${s.co}'s`} bid board →` }),
       actions);
     document.body.append(box);
     const v = read(); if (v) write({ ...v, shown: true });

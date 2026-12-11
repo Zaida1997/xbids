@@ -58,8 +58,8 @@ HEAD = """<!doctype html>
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{description}">
 <meta name="twitter:image" content="{site}/assets/og.png">
-<link rel="icon" href="/assets/logo-68.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="icon" href="/assets/logo-68.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="{fonts}" onload="this.onload=null;this.rel='stylesheet'">
@@ -73,7 +73,7 @@ HEAD = """<!doctype html>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">
-      <img src="/assets/logo-96.png" alt="" width="48" height="48">
+      <img src="/assets/logo-96.png?v=2" alt="" width="48" height="48">
       <span class="brand-name">xBids<small>by 247 Labs</small></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -98,7 +98,7 @@ FOOT = """</main>
   <div class="wrap">
     <div>
       <a class="brand" href="/">
-        <img src="/assets/logo-96.png" alt="" width="48" height="48" loading="lazy">
+        <img src="/assets/logo-96.png?v=2" alt="" width="48" height="48" loading="lazy">
         <span class="brand-name">xBids<small>by 247 Labs</small></span>
       </a>
       <p style="margin-top:14px;max-width:34ch;color:var(--ink-soft)">Who companies hire to answer RFPs and win public contracts in Canada and the US. Toronto, Ontario.</p>
@@ -155,7 +155,7 @@ ORGANIZATION = {
     "name": "xBids",
     "legalName": "247 Labs Inc.",
     "url": SITE,
-    "logo": f"{SITE}/assets/logo.png",
+    "logo": f"{SITE}/assets/logo.png?v=2",
     "image": f"{SITE}/assets/og.png",
     "email": EMAIL,
     "description": "Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and submission.",
