@@ -92,7 +92,7 @@ function browseBlock(tenders, { region, trade } = {}) {
 </nav>`;
 }
 
-const ctaBlock = `<aside class="tender-cta"><p><strong>Found a tender you want?</strong> We write the full proposal under your company name, you review it, and we submit it once you approve.</p><a class="btn btn-small" href="/fit-report">Talk to us <span class="arrow" aria-hidden="true">→</span></a></aside>`;
+const ctaBlock = `<aside class="tender-cta"><p><strong>Found a tender you want?</strong> We write the full proposal under your company name, you review it, and you submit it from your own portal account.</p><a class="btn btn-small" href="/fit-report">Talk to us <span class="arrow" aria-hidden="true">→</span></a></aside>`;
 const noteBlock = `<p class="form-small tender-note">Listings come from the public feeds of CanadaBuys, bids&amp;tenders and Biddingo. Always check the official notice for the current closing date, addenda and documents.</p>`;
 
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
@@ -190,7 +190,7 @@ async function detail(root, origin, t, all) {
   const left = daysLeft(t);
   const where = place(t);
   const title = trimTitle(`${t.title} | ${t.buyer || where} tender`, 70);
-  const desc = `Open ${t.category.toLowerCase()} tender${t.buyer ? ` from ${t.buyer}` : ""} in ${where}. ${closesText(t)}${t.ref ? `, ref ${t.ref}` : ""}. See the official notice, or have xBids write and submit the bid.`;
+  const desc = `Open ${t.category.toLowerCase()} tender${t.buyer ? ` from ${t.buyer}` : ""} in ${where}. ${closesText(t)}${t.ref ? `, ref ${t.ref}` : ""}. See the official notice, or have xBids write a ready-to-submit bid.`;
 
   const head = `    ${crumbHtml(crumbs)}
     <p class="eyebrow">Open tender · ${esc(t.category)}</p>
@@ -211,7 +211,7 @@ async function detail(root, origin, t, all) {
     </dl>
     <div class="seo-pitch">
       <h2>Want to bid on this?</h2>
-      <p>xBids reads the full solicitation, checks every mandatory requirement against your experience, and tells you whether it's worth bidding. If it is, we write the complete proposal under your company name, you review it, and we submit it before the deadline.</p>
+      <p>xBids reads the full solicitation, checks every mandatory requirement against your experience, and tells you whether it's worth bidding. If it is, we write the complete proposal under your company name, you review it, and you submit it from your own portal account before the deadline.</p>
       <p><a href="${esc(askHref(t))}">Get a free fit check on this tender →</a></p>
     </div>
     ${related.length ? `<h2 class="seo-related-h">Similar open tenders</h2><ol class="tender-list">${related.map(card).join("")}</ol>` : ""}

@@ -70,7 +70,7 @@
       sources: [["GenPack capabilities profile", "strong"], ["Quality manual", "strong"], ["Insurance certificate", "strong"]],
       why: "Board assembly and testing for clinical equipment, a regulated buyer where documented process wins points.",
       reqs: [["Board assembly and test", 1], ["Quality manual", 1], ["Insurance certificate", 1], ["Signed forms", 1]],
-      next: "Full proposal ready. Waiting for GenPack's approval to submit.",
+      next: "Full proposal ready for GenPack to approve and submit.",
     },
     {
       lane: "submitted", fit: 80, portal: "CanadaBuys", buyer: "Federal department", closes: -3, value: "$100K–$250K",

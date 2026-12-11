@@ -58,8 +58,8 @@ HEAD = """<!doctype html>
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{description}">
 <meta name="twitter:image" content="{site}/assets/og.png">
-<link rel="icon" href="/assets/logo-68.png?v=3" type="image/png">
-<link rel="apple-touch-icon" href="/assets/logo.png?v=3">
+<link rel="icon" href="/assets/logo-68.png?v=4" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="{fonts}" onload="this.onload=null;this.rel='stylesheet'">
@@ -73,7 +73,7 @@ HEAD = """<!doctype html>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">
-      <img src="/assets/logo-96.png?v=3" alt="" width="48" height="48">
+      <img src="/assets/logo-96.png?v=4" alt="" width="48" height="48">
       <span class="brand-name">xBids<small>by 247 Labs</small></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -98,7 +98,7 @@ FOOT = """</main>
   <div class="wrap">
     <div>
       <a class="brand" href="/">
-        <img src="/assets/logo-96.png?v=3" alt="" width="48" height="48" loading="lazy">
+        <img src="/assets/logo-96.png?v=4" alt="" width="48" height="48" loading="lazy">
         <span class="brand-name">xBids<small>by 247 Labs</small></span>
       </a>
       <p style="margin-top:14px;max-width:34ch;color:var(--ink-soft)">Who companies hire to answer RFPs and win public contracts in Canada and the US. Toronto, Ontario.</p>
@@ -140,7 +140,7 @@ FOOT = """</main>
       <a href="https://www.google.com/search?udm=50&q={ai_q}" target="_blank" rel="noopener">Google AI Mode</a>
       <a href="https://www.perplexity.ai/search?q={ai_q}" target="_blank" rel="noopener">Perplexity</a>
     </div>
-    <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses and, on request, submits them on behalf of its clients. Each client reviews and approves its own bids.</p>
+    <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses for its clients. Each client reviews, approves and submits its own bids from its own portal accounts.</p>
   </div>
 </footer>
 <script src="/assets/main.js?v={js_v}" defer></script>
@@ -155,10 +155,10 @@ ORGANIZATION = {
     "name": "xBids",
     "legalName": "247 Labs Inc.",
     "url": SITE,
-    "logo": f"{SITE}/assets/logo.png?v=3",
+    "logo": f"{SITE}/assets/logo.png?v=4",
     "image": f"{SITE}/assets/og.png",
     "email": EMAIL,
-    "description": "Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and submission.",
+    "description": "Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and ready-to-submit bid packages.",
     "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA"},
     "areaServed": [{"@type": "Country", "name": "Canada"}, {"@type": "Country", "name": "United States"}],
     "priceRange": "$1,000–$11,000 per month",

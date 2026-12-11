@@ -275,7 +275,7 @@ if (form) {
   // Arriving from /pricing: match the heading to the plan or offer, and send it with the form
   const INTERESTS = {
     "offer:first-month": ["Start your first month: 3 RFPs for $1,000.", "Tell us what you do. Within 2 business days you get a free fit report of open tenders that match, and we'll follow up about your first month.", "First month: 3 RFPs for $1,000"],
-    "offer:single-bid": ["Get one RFP written and submitted for $1,500.", "Tell us what you do and which tender you have in mind. Within 2 business days you get a free fit report and we'll follow up about your bid.", "Single bid: $1,500"],
+    "offer:single-bid": ["Get one RFP written and ready to submit for $1,500.", "Tell us what you do and which tender you have in mind. Within 2 business days you get a free fit report and we'll follow up about your bid.", "Single bid: $1,500"],
     "plan:starter": ["Start on the Starter plan: 5 RFPs a month for $3,500.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Starter plan: $3,500/month, 5 RFPs"],
     "plan:growth": ["Start on the Growth plan: 10 RFPs a month for $6,500.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Growth plan: $6,500/month, 10 RFPs"],
     "plan:scale": ["Start on the Scale plan: 20 RFPs a month for $11,000.", "First, a free fit report. Tell us what you do and within 2 business days you get the open tenders that match, scored and explained.", "Scale plan: $11,000/month, 20 RFPs"],
@@ -461,7 +461,7 @@ if (form) {
     "Rhea maps every mandatory requirement. No gaps.",
     "Wren drafts every section from your real projects.",
     "Iris checks every claim against your evidence.",
-    "You read it and approve. We press submit.",
+    "You read it, approve it and press Submit.",
   ];
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     steps.forEach((s) => s.classList.add("on"));
