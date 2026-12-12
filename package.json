@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "xBids website",
+  "description": "xBid website",
   "scripts": {
     "start": "node server.js",
     "build": "python3 build.py"

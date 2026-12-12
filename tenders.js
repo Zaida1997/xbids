@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 
 const REFRESH_MS = 6 * 60 * 60 * 1000;
-const UA = "Mozilla/5.0 (compatible; xBids/1.0; +https://xbids.247labs.com/tenders)";
+const UA = "Mozilla/5.0 (compatible; xBid/1.0; +https://xbids.247labs.com/tenders)";
 const CANADABUYS_CSV = "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv";
 const BT_LIST = "https://opportunities.bidsandtenders.com/bid-opportunities/Embed?status=Open&pageSize=50&page=";
 const BIDDINGO_API = "https://api.biddingo.com/restapi/v2/noauthorize/bids?statuses=1&sort=postedDate:desc&limit=500&offset=";

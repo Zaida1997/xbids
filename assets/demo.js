@@ -1,4 +1,4 @@
-// xBids live demo: builds a sample bid desk for GenPack Assembly Services.
+// xBid live demo: builds a sample bid desk for GenPack Assembly Services.
 // All tenders below are illustrative demo data, not live notices.
 (function () {
   "use strict";
@@ -287,9 +287,9 @@
     mine = co ? { co, ind: ind || "" } : null;
     if (!mine) return;
     mineData = null;
-    $("#demo-h1").textContent = `See xBids run a bid desk for ${co}.`;
-    document.title = `Live Demo: A Bid Desk for ${co} | xBids`;
-    $("#demo-lede").textContent = `Press run and watch xBids set up ${co}'s profile, pull real open tenders in your industry and move them through every stage.`;
+    $("#demo-h1").textContent = `See xBid run a bid desk for ${co}.`;
+    document.title = `Live Demo: A Bid Desk for ${co} | xBid`;
+    $("#demo-lede").textContent = `Press run and watch xBid set up ${co}'s profile, pull real open tenders in your industry and move them through every stage.`;
     $("#demo-note").textContent = "New matches are real open tenders. The later stages are illustrative examples.";
     $("#demo-run").firstChild.textContent = `Run the ${co} demo `;
     $(".demo-avatar").textContent = co.trim()[0].toUpperCase();

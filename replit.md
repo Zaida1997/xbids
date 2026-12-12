@@ -1,4 +1,4 @@
-# Running xBids on Replit
+# Running xBid on Replit
 
 The site runs on Node.js 18 or newer and has no npm dependencies.
 

@@ -1,4 +1,4 @@
-// xBids: navigation, triage desk, plan finder, win fee calculator, fit report form.
+// xBid: navigation, triage desk, plan finder, win fee calculator, fit report form.
 
 const CONTACT_EMAIL = "bids@247labs.com";
 const BOOK = "https://bookings.cloud.microsoft/book/ScheduleacallwithAzwar@247labs.com/?ismsaljsauthenabled=true";
@@ -594,7 +594,7 @@ if (form) {
     const box = h("aside", { id: "xb-chat", class: "xbc", "aria-label": "Message from Zaid", "aria-live": "polite" },
       h("div", { class: "xbc-head" },
         h("img", { src: "/assets/team/zaid-asmal.jpg", alt: "", width: "40", height: "40" }),
-        h("div", {}, h("b", { text: "Zaid Asmal" }), h("small", { text: "Director of Bid Strategy, xBids" })),
+        h("div", {}, h("b", { text: "Zaid Asmal" }), h("small", { text: "Director of Bid Strategy, xBid" })),
         h("button", { class: "xbc-x", type: "button", "aria-label": "Close", text: "×", onclick: () => { box.remove(); const v = read(); if (v) write({ ...v, closed: true }); } })),
       h("div", { class: "xbc-body" }, msgs, typing, form),
       h("a", { class: "xbc-portal", href: portal, text: `See ${/s$/i.test(s.co) ? `${s.co}'` : `${s.co}'s`} bid board →` }),

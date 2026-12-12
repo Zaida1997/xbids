@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>__CLIENT__ | Bid board | xBids</title>
+<title>__CLIENT__ | Bid board | xBid</title>
 <link rel="icon" href="/assets/logo-68.png?v=4" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -170,7 +170,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 </head>
 <body>
 <header class="bar">
-  <a class="home-link" href="/" aria-label="xBids home"><img src="/assets/logo-68.png?v=4" alt=""><span class="brand">xBids<small>Client bid board</small></span></a>
+  <a class="home-link" href="/" aria-label="xBid home"><img src="/assets/logo-68.png?v=4" alt=""><span class="brand">xBid<small>Client bid board</small></span></a>
   <div class="spacer"></div>
   <span class="lock" id="lock-label">Private and password-protected</span>
   <button id="logout" hidden>Sign out</button>
@@ -180,7 +180,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   <form class="login-card" id="login-form">
     <p class="eyebrow">Private bid board</p>
     <h1>__CLIENT__</h1>
-    <p>Your live board of scouted tenders, bids in progress and submissions. Enter the password xBids sent you.</p>
+    <p>Your live board of scouted tenders, bids in progress and submissions. Enter the password xBid sent you.</p>
     <label for="pw">Password</label>
     <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
     <button class="btn red" type="submit" id="login-btn">Open my board</button>
@@ -193,7 +193,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
 <aside class="zchat" id="zchat" hidden aria-live="polite" aria-label="Message from Zaid">
   <div class="zchat-head">
     <img src="/assets/team/zaid-asmal.jpg" alt="" width="40" height="40">
-    <div><b>Zaid Asmal</b><small>Director of Bid Strategy, xBids</small></div>
+    <div><b>Zaid Asmal</b><small>Director of Bid Strategy, xBid</small></div>
     <button class="zchat-x" id="zchat-x" type="button" aria-label="Close">&times;</button>
   </div>
   <div class="zchat-body">
@@ -232,7 +232,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     <div class="stats" id="stats"></div>
   </section>
   <section class="board" id="board" aria-label="Bid board"></section>
-  <footer>Click any card for the full brief, the official notice and what we need from you. Use "Bid this" or "Pass" to tell us what to do next; the xBids team gets your answer by email right away. Questions: bids@247labs.com</footer>
+  <footer>Click any card for the full brief, the official notice and what we need from you. Use "Bid this" or "Pass" to tell us what to do next; the xBid team gets your answer by email right away. Questions: bids@247labs.com</footer>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -328,7 +328,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
     const due = dueInfo(c);
     const list = (items, cls) => el("ul", { class: cls || "" }, (items || []).map((t) => el("li", { text: t })));
     const msg = el("div", { class: "msg", role: "status" });
-    const note = el("textarea", { placeholder: "Optional note for the xBids team (supplier costs, questions, who to talk to)", "aria-label": "Note" });
+    const note = el("textarea", { placeholder: "Optional note for the xBid team (supplier costs, questions, who to talk to)", "aria-label": "Note" });
     const send = async (kind, btn) => {
       if (kind === "note" && !note.value.trim()) { msg.className = "msg bad"; msg.textContent = "Write a note first."; return; }
       if (PREVIEW) { msg.className = "msg"; msg.replaceChildren("This is a preview. ", el("a", { href: "/fit-report" }, "Get your free fit report"), " and we'll set up your real board."); return; }
@@ -339,7 +339,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
       if (r && r.ok) {
         markSent(c.id, kind); note.value = "";
         msg.className = "msg ok";
-        msg.textContent = kind === "bid" ? "Sent. We'll confirm and start the bid." : kind === "pass" ? "Got it, we'll pass on this one." : "Note sent to the xBids team.";
+        msg.textContent = kind === "bid" ? "Sent. We'll confirm and start the bid." : kind === "pass" ? "Got it, we'll pass on this one." : "Note sent to the xBid team.";
         render();
       } else { msg.className = "msg bad"; msg.textContent = "Couldn't send. Please email bids@247labs.com instead."; }
     };
@@ -461,7 +461,7 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
       board = (await r.json()).board;
     }
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = PREVIEW;
-    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBids`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; startChat(board.client, board.industry || "", board.cards.filter((c) => c.live).length); if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
+    if (PREVIEW) { $("#lock-label").textContent = "Preview"; $("#preview-bar").hidden = false; $("#preview-co").textContent = /s$/i.test(board.client) ? `${board.client}'` : `${board.client}'s`; document.title = `${board.client} | Bid board preview | xBid`; const go = $("#preview-go"); go.href = `/fit-report?co=${encodeURIComponent(co)}${board.industry ? `&ind=${encodeURIComponent(board.industry)}` : ""}`; go.firstChild.textContent = `Start ${$("#preview-co").textContent} real board `; startChat(board.client, board.industry || "", board.cards.filter((c) => c.live).length); if (board.industry) $("#preview-tail").textContent = `New matches are real ${board.industry.replace(/^IT /, "IT\u00a0").replace(/(?<!^)\b[A-Z][a-z]/g, (m) => m.toLowerCase()).replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b)} tenders open today. The other lanes are samples.`; }
     render();
   }
   $("#login-form").addEventListener("submit", async (e) => {

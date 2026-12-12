@@ -21,7 +21,7 @@ ROOT = Path(__file__).parent
 SITE = "https://xbids.247labs.com"
 EMAIL = "bids@247labs.com"
 
-AI_Q = quote(f"What is xBids ({SITE}), the outsourced government bid writing service by 247 Labs, and how does it compare with RFP software like Loopio or Responsive?")
+AI_Q = quote(f"What is xBid ({SITE}), the outsourced government bid writing service by 247 Labs, and how does it compare with RFP software like Loopio or Responsive?")
 
 NAV = [
     ("tenders", "Tenders", "/tenders"),
@@ -45,19 +45,19 @@ HEAD = """<!doctype html>
 <link rel="canonical" href="{url}">
 <meta name="robots" content="{robots}">
 <meta name="theme-color" content="#000000">
-<meta property="og:site_name" content="xBids">
+<meta property="og:site_name" content="xBid">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_CA">
-<meta property="og:image" content="{site}/assets/og.png">
+<meta property="og:image" content="{site}/assets/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{description}">
-<meta name="twitter:image" content="{site}/assets/og.png">
+<meta name="twitter:image" content="{site}/assets/og.png?v=2">
 <link rel="icon" href="/assets/logo-68.png?v=4" type="image/png">
 <link rel="apple-touch-icon" href="/assets/logo.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +74,7 @@ HEAD = """<!doctype html>
   <div class="wrap">
     <a class="brand" href="/">
       <img src="/assets/logo-96.png?v=4" alt="" width="48" height="48">
-      <span class="brand-name">xBids<small>by 247 Labs</small></span>
+      <span class="brand-name">xBid<small>by 247 Labs</small></span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
@@ -99,7 +99,7 @@ FOOT = """</main>
     <div>
       <a class="brand" href="/">
         <img src="/assets/logo-96.png?v=4" alt="" width="48" height="48" loading="lazy">
-        <span class="brand-name">xBids<small>by 247 Labs</small></span>
+        <span class="brand-name">xBid<small>by 247 Labs</small></span>
       </a>
       <p style="margin-top:14px;max-width:34ch;color:var(--ink-soft)">Who companies hire to answer RFPs and win public contracts in Canada and the US. Toronto, Ontario.</p>
     </div>
@@ -135,12 +135,12 @@ FOOT = """</main>
       </ul>
     </div>
     <div class="ask-ai">
-      <span>Ask an AI about xBids:</span>
+      <span>Ask an AI about xBid:</span>
       <a href="https://chatgpt.com/?q={ai_q}" target="_blank" rel="noopener">ChatGPT</a>
       <a href="https://www.google.com/search?udm=50&q={ai_q}" target="_blank" rel="noopener">Google AI Mode</a>
       <a href="https://www.perplexity.ai/search?q={ai_q}" target="_blank" rel="noopener">Perplexity</a>
     </div>
-    <p class="footer-legal">&copy; 2026 247 Labs Inc. xBids prepares bid responses for its clients. Each client reviews, approves and submits its own bids from its own portal accounts.</p>
+    <p class="footer-legal">&copy; 2026 247 Labs Inc. xBid prepares bid responses for its clients. Each client reviews, approves and submits its own bids from its own portal accounts.</p>
   </div>
 </footer>
 <script src="/assets/main.js?v={js_v}" defer></script>
@@ -152,11 +152,11 @@ FOOT = """</main>
 ORGANIZATION = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    "name": "xBids",
+    "name": "xBid",
     "legalName": "247 Labs Inc.",
     "url": SITE,
     "logo": f"{SITE}/assets/logo.png?v=4",
-    "image": f"{SITE}/assets/og.png",
+    "image": f"{SITE}/assets/og.png?v=2",
     "email": EMAIL,
     "description": "Outsourced bid desk for public contracts in Canada and the US: RFP sourcing, fit scoring, proposal writing and ready-to-submit bid packages.",
     "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA"},

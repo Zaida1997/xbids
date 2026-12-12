@@ -190,7 +190,7 @@ async function detail(root, origin, t, all) {
   const left = daysLeft(t);
   const where = place(t);
   const title = trimTitle(`${t.title} | ${t.buyer || where} tender`, 70);
-  const desc = `Open ${t.category.toLowerCase()} tender${t.buyer ? ` from ${t.buyer}` : ""} in ${where}. ${closesText(t)}${t.ref ? `, ref ${t.ref}` : ""}. See the official notice, or have xBids write a ready-to-submit bid.`;
+  const desc = `Open ${t.category.toLowerCase()} tender${t.buyer ? ` from ${t.buyer}` : ""} in ${where}. ${closesText(t)}${t.ref ? `, ref ${t.ref}` : ""}. See the official notice, or have xBid write a ready-to-submit bid.`;
 
   const head = `    ${crumbHtml(crumbs)}
     <p class="eyebrow">Open tender · ${esc(t.category)}</p>
@@ -211,7 +211,7 @@ async function detail(root, origin, t, all) {
     </dl>
     <div class="seo-pitch">
       <h2>Want to bid on this?</h2>
-      <p>xBids reads the full solicitation, checks every mandatory requirement against your experience, and tells you whether it's worth bidding. If it is, we write the complete proposal under your company name, you review it, and you submit it from your own portal account before the deadline.</p>
+      <p>xBid reads the full solicitation, checks every mandatory requirement against your experience, and tells you whether it's worth bidding. If it is, we write the complete proposal under your company name, you review it, and you submit it from your own portal account before the deadline.</p>
       <p><a href="${esc(askHref(t))}">Get a free fit check on this tender →</a></p>
     </div>
     ${related.length ? `<h2 class="seo-related-h">Similar open tenders</h2><ol class="tender-list">${related.map(card).join("")}</ol>` : ""}
@@ -249,8 +249,8 @@ async function landing(root, origin, { path, list, all, trade, region }) {
     ${noteBlock}
     ${breadcrumbs(origin, crumbs)}
     ${jsonLd({ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: list.length, itemListElement: shown.slice(0, 50).map((t, i) => ({ "@type": "ListItem", position: i + 1, url: `${origin}/tenders/${t.slug}`, name: t.title })) })}`;
-  const desc = `${fmtNum.format(list.length)} open ${subject.toLowerCase().replace("government ", "public ")} in ${where}, updated every few hours from CanadaBuys, bids&tenders and Biddingo. See each notice, or have xBids write the bid.`;
-  return renderShell(root, { path, title: `${h1} | xBids`, desc, head, body });
+  const desc = `${fmtNum.format(list.length)} open ${subject.toLowerCase().replace("government ", "public ")} in ${where}, updated every few hours from CanadaBuys, bids&tenders and Biddingo. See each notice, or have xBid write the bid.`;
+  return renderShell(root, { path, title: `${h1} | xBid`, desc, head, body });
 }
 
 // ---------- 404 for closed or unknown tenders ----------
@@ -259,7 +259,7 @@ export async function renderGone(root, pathname) {
     <h1 class="seo-h1">This tender has closed or is no longer listed.</h1>
     <p class="lede">Tenders drop off the list once they close. Search the open ones, or tell us what you sell and we'll send you the ones that fit.</p>
     <div class="actions"><a class="btn" href="/tenders">Search open tenders</a><a class="btn btn-ghost" href="/fit-report">Get matched tenders free</a></div>`;
-  return renderShell(root, { path: pathname, title: "Tender not found | xBids", desc: "This tender has closed or is no longer listed.", head, body: "", robots: "noindex, follow" });
+  return renderShell(root, { path: pathname, title: "Tender not found | xBid", desc: "This tender has closed or is no longer listed.", head, body: "", robots: "noindex, follow" });
 }
 
 // ---------- /sitemap.xml ----------

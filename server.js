@@ -118,7 +118,7 @@ async function handleFitReport(req, res) {
   const lead = Object.fromEntries(fields.map((k) => [k, String(data[k] || "").slice(0, 3000).trim()]));
   const missing = ["name", "email", "company", "industry"].filter((k) => !lead[k]);
   if (missing.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return reply(400, { ok: false, error: "Please fill in your name, work email, company and industry." });
-  lead.source = "xBids fit report";
+  lead.source = "xBid fit report";
   lead.received_at = new Date().toISOString();
   console.log("fit-report", JSON.stringify(lead));
   let saved = false, forwarded = false;
@@ -155,7 +155,7 @@ async function handleChat(req, res) {
   leadLimits.set(ip, { ...fresh, count: fresh.count + 1 });
   const lead = Object.fromEntries(["email", "message", "company", "industry"].map((k) => [k, String(data[k] || "").slice(0, 3000).trim()]));
   if (!lead.message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) return reply(400, { ok: false, error: "Add your email and a message." });
-  lead.source = "xBids preview chat";
+  lead.source = "xBid preview chat";
   lead.received_at = new Date().toISOString();
   console.log("chat", JSON.stringify(lead));
   let saved = false, forwarded = false;
@@ -559,6 +559,6 @@ createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500).end("Server error");
   }
 }).listen(PORT, "0.0.0.0", () => {
-  console.log(`xBids on port ${PORT}`);
+  console.log(`xBid on port ${PORT}`);
   startTenders();
 });

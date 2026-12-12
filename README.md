@@ -1,4 +1,4 @@
-# xBids website (by 247 Labs)
+# xBid website (by 247 Labs)
 
 The 247 Labs bid desk site.
 X-style theme: white and black, #1d9bf0 accent (red #f4212e kept for "skip"), Inter + Roboto Mono, pill buttons.
@@ -25,7 +25,7 @@ X-style theme: white and black, #1d9bf0 accent (red #f4212e kept for "skip"), In
 
 - Posts to `functions/api/fit-report.js` (Cloudflare Pages Function) or `server.js` when self-hosted.
   Set `FORM_WEBHOOK_URL` to forward requests (a CRM, Zapier or Make).
-- Protected by Cloudflare Turnstile. Add a Turnstile widget for the xBids domain, put its **site key**
+- Protected by Cloudflare Turnstile. Add a Turnstile widget for the xBid domain, put its **site key**
   in `pages/fit-report.html` (replacing the test key `1x00000000000000000000AA`) and rebuild, then set
   the **secret key** as `TURNSTILE_SECRET_KEY`. Without the secret the endpoint refuses every request.
   If the endpoint fails, the form falls back to the contact email.
@@ -33,7 +33,7 @@ X-style theme: white and black, #1d9bf0 accent (red #f4212e kept for "skip"), In
 ## Going live (Cloudflare Pages, free)
 
 1. Create a Cloudflare Pages project and upload this folder (or connect a Git repo). No build command; output directory is the root.
-2. Add the xBids domain as a custom domain on the project and point its DNS record at Cloudflare.
+2. Add the xBid domain as a custom domain on the project and point its DNS record at Cloudflare.
 
 ## Tender pages for search engines
 
