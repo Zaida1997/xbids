@@ -1405,3 +1405,4 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 @media (max-width: 520px) { .brand-name { font-size: 1.35rem; } }
 /* Darker brand purple for the wordmark, matching the logo */
 .brand-name, .brand-name small { color: #5A0E5E; }
+.site-header .brand-name small { color: #000; }
