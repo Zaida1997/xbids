@@ -448,9 +448,9 @@ footer{padding:18px clamp(16px,3vw,32px) 32px;color:var(--ink-faint);font-size:1
   function showLogin() { $("#app").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; closeCard(); $("#pw").focus(); }
   async function load() {
     const qs = new URLSearchParams(location.search);
-    const co = qs.get("co") || "", ind = qs.get("ind") || "";
+    const co = qs.get("co") || "", ind = qs.get("ind") || "", picks = qs.get("t") || "";
     if (PREVIEW) showLoading(co);
-    const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}&ind=${encodeURIComponent(ind)}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
+    const r = await fetch(PREVIEW ? `/api/preview/board?co=${encodeURIComponent(co)}&ind=${encodeURIComponent(ind)}${picks ? `&t=${encodeURIComponent(picks)}` : ""}` : `/api/portal/${SLUG}/board`, { credentials: "same-origin" }).catch(() => null);
     if (PREVIEW) {
       const data = r && r.ok ? await r.json().catch(() => null) : null;
       if (!data?.board) return showLoadFail(co, ind);

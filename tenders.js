@@ -133,7 +133,7 @@ async function fromBidsAndTenders() {
     for (const row of rows) {
       const url = (row.match(/href="(https:\/\/[^"]+bidsandtenders\.ca\/[^"]+)"/) || [])[1];
       if (!url) continue; // .net buyers are US and are covered elsewhere
-      const name = decode((row.match(/bt-bid-name">([\s\S]*?)<\/td>/) || [])[1]);
+      const name = decode((row.match(/bt-bid-name">([\s\S]*?)<\/td>/) || [])[1]).replace(/<span class="bt-fee-marker"[\s\S]*?<\/span>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
       const dates = [...row.matchAll(/data-utc="([^"]+)"/g)].map((m) => m[1]);
       const tz = (row.match(/data-source-tz="([^"]+)"/) || [])[1];
       const closes = dates[1] && dates[1].replace(/\.\d+Z$/, "Z");

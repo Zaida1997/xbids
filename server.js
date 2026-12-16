@@ -447,11 +447,14 @@ const closesLabel = (iso) => {
   const p = Object.fromEntries(closesFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
   return `${p.weekday} ${p.month} ${p.day}, ${p.hour}:${p.minute} ${String(p.dayPeriod || "").replace(/\./g, "").toLowerCase()} ET`;
 };
-async function industryBoard(board, co, ind) {
+// picks: tenders named in an outreach email (?t=a,b,c: full slugs or their 6-character code), so the board shows exactly those; still-open ones only.
+async function industryBoard(board, co, ind, picks = []) {
   await placeTenders();
   const { tenders } = await openTenders();
   const soon = Date.now() + 3 * 86_400_000;
-  const live = tenders.filter((t) => t.category === ind && Date.parse(t.closes) > soon).sort((a, b) => Date.parse(a.closes) - Date.parse(b.closes)).slice(0, 5);
+  const now = Date.now();
+  const picked = picks.map((s) => tenders.find((t) => t.slug === s || (/^[0-9a-f]{6}$/.test(s) && t.slug.endsWith(`-${s}`)))).filter((t) => t && Date.parse(t.closes) > now);
+  const live = picked.length ? picked.slice(0, 8) : tenders.filter((t) => t.category === ind && Date.parse(t.closes) > soon).sort((a, b) => Date.parse(a.closes) - Date.parse(b.closes)).slice(0, 5);
   const real = live.map((t, i) => ({
     id: `live${i}`, lane: "scouted", live: true, top: i === 0,
     title: t.title, buyer: [t.buyer, t.region || (t.country === "CA" ? "Canada" : "")].filter(Boolean).join(", "), ref: t.ref || t.source,
@@ -492,7 +495,8 @@ async function handlePreview(req, res, url) {
     let ind = INDUSTRIES.includes(url.searchParams.get("ind")) ? url.searchParams.get("ind") : null;
     if (!ind) ind = (await guessIndustry(co, req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "").catch(() => null))?.industry || null;
     let board = { ...portal.board, client: co, scanNote: `A preview with sample tenders. Your real board fills with live tenders matched to ${co}, scored, written and tracked here.` };
-    if (ind) board = await industryBoard(board, co, ind);
+    const picks = String(url.searchParams.get("t") || "").split(",").map((x) => x.trim()).filter((x) => /^[a-z0-9-]{3,120}$/.test(x)).slice(0, 8);
+    if (ind) board = await industryBoard(board, co, ind, picks);
     res.writeHead(200, { "Content-Type": "application/json", ...PRIVATE_HEADERS, ...SECURITY_HEADERS }).end(JSON.stringify({ ok: true, board }));
     return;
   }
